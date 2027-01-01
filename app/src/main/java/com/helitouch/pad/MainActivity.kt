@@ -2,12 +2,16 @@ package com.helitouch.pad
 
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +21,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -35,9 +41,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+
+/** 圓圈顏色預設色票 */
+private val PAD_COLOR_PRESETS = intArrayOf(
+    0xFF202124.toInt(), // 石墨灰（預設）
+    0xFFFFFFFF.toInt(), // 白
+    0xFFE53935.toInt(), // 紅
+    0xFFFB8C00.toInt(), // 橘
+    0xFFFDD835.toInt(), // 黃
+    0xFF43A047.toInt(), // 綠
+    0xFF00ACC1.toInt(), // 青
+    0xFF1E88E5.toInt(), // 藍
+    0xFF8E24AA.toInt(), // 紫
+    0xFFD81B60.toInt()  // 桃紅
+)
+private val PAD_COLOR_NAMES = arrayOf("石墨灰", "白", "紅", "橘", "黃", "綠", "青", "藍", "紫", "桃紅")
 
 class MainActivity : ComponentActivity() {
 
@@ -114,6 +138,23 @@ class MainActivity : ComponentActivity() {
         var editing by remember { mutableStateOf<Direction?>(null) }
         var size by remember(t) { mutableStateOf(Prefs.sizeDp(ctx)) }
         var alpha by remember(t) { mutableStateOf(Prefs.alpha(ctx)) }
+        var padColor by remember(t) { mutableStateOf(Prefs.color(ctx)) }
+        val startHsv = remember(t) {
+            FloatArray(3).also { AndroidColor.colorToHSV(padColor, it) }
+        }
+        var hue by remember(t) { mutableStateOf(startHsv[0]) }
+        var sat by remember(t) { mutableStateOf(startHsv[1]) }
+        var bri by remember(t) { mutableStateOf(startHsv[2]) }
+
+        fun saveColor(argb: Int) {
+            val c = argb or 0xFF000000.toInt()
+            padColor = c
+            Prefs.setColor(ctx, c)
+        }
+
+        fun saveHsv(h: Float, s: Float, v: Float) {
+            saveColor(AndroidColor.HSVToColor(floatArrayOf(h % 360f, s, v)))
+        }
 
         Column(
             Modifier
@@ -213,6 +254,98 @@ class MainActivity : ComponentActivity() {
                     Prefs.setAlpha(ctx, v)
                 },
                 valueRange = Prefs.MIN_ALPHA..Prefs.MAX_ALPHA,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "圓圈顏色  #%06X".format(padColor and 0xFFFFFF),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(Color(padColor))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+
+            PAD_COLOR_PRESETS.indices.chunked(5).forEach { row ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    row.forEach { idx ->
+                        val c = PAD_COLOR_PRESETS[idx]
+                        val selected = (padColor and 0xFFFFFF) == (c and 0xFFFFFF)
+                        Box(
+                            Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .border(
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outlineVariant,
+                                    shape = CircleShape
+                                )
+                                .semantics { contentDescription = "顏色：${PAD_COLOR_NAMES[idx]}" }
+                                .clickable {
+                                    saveColor(c)
+                                    val h = FloatArray(3)
+                                    AndroidColor.colorToHSV(c, h)
+                                    hue = h[0]
+                                    sat = h[1]
+                                    bri = h[2]
+                                }
+                                .padding(if (selected) 4.dp else 5.dp)
+                                .clip(CircleShape)
+                                .background(Color(c))
+                                .border(1.dp, Color(0x22000000), CircleShape)
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Text("色相 ${hue.toInt()}°", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = hue,
+                onValueChange = { v ->
+                    hue = v
+                    saveHsv(hue, sat, bri)
+                },
+                valueRange = 0f..360f,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+
+            Text("飽和度 ${(sat * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = sat,
+                onValueChange = { v ->
+                    sat = v
+                    saveHsv(hue, sat, bri)
+                },
+                valueRange = 0f..1f,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+
+            Text("亮度 ${(bri * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = bri,
+                onValueChange = { v ->
+                    bri = v
+                    saveHsv(hue, sat, bri)
+                },
+                valueRange = 0f..1f,
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
 

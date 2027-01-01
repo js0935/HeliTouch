@@ -61,6 +61,7 @@ class PadHost(
         when (key) {
             Prefs.KEY_SIZE -> applySize()
             Prefs.KEY_ALPHA -> applyAlpha()
+            Prefs.KEY_COLOR -> applyColor()
         }
     }
 
@@ -92,6 +93,7 @@ class PadHost(
             onExpand = { expand() },
             onOpenConfig = { openConfig() }
         )
+        pad.setPadColor(Prefs.color(ctx))
 
         return try {
             wm.addView(pad, lp)
@@ -226,6 +228,11 @@ class PadHost(
         wm.updateViewLayout(pad, lp)
     }
 
+    private fun applyColor() {
+        if (!attached) return
+        pad.setPadColor(Prefs.color(ctx))
+    }
+
     fun resetPosition() {
         if (!attached) return
         lp.x = dp(8)
@@ -261,6 +268,7 @@ class PadHost(
         val v = QuickPanelView(
             ctx = ctx,
             items = panelItems,
+            tint = Prefs.color(ctx),
             onPick = { item ->
                 hideQuickPanel()
                 ActionExecutor.perform(ctx, item.action)

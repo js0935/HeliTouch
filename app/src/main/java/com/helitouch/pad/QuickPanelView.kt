@@ -9,10 +9,11 @@ import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 
-/** 下滑彈出的一整排快捷按鈕（圖示） */
+/** 下滑彈出的一整排快捷按鈕（圖示）；底色與圖示對比色跟著懸浮圓圈顏色走 */
 class QuickPanelView(
     ctx: Context,
     private val items: List<Item>,
+    private val tint: Int,
     private val onPick: (Item) -> Unit,
     private val onDismiss: () -> Unit
 ) : View(ctx) {
@@ -31,16 +32,22 @@ class QuickPanelView(
     )
     private val cellH: Int = (56 * density).toInt()
 
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E6202124") }
+    // 淺色底用深色圖示、深色底用白色圖示
+    private val iconColor: Int =
+        if (luminance(tint) > 0.6f) 0xFF202124.toInt() else Color.WHITE
+
+    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = (tint and 0x00FFFFFF) or (0xE6 shl 24)
+    }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = iconColor
         style = Paint.Style.STROKE
         strokeWidth = 2.2f * density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = iconColor
         style = Paint.Style.FILL
     }
     private val rect = RectF()
@@ -170,4 +177,12 @@ class QuickPanelView(
         }
         return super.onTouchEvent(e)
     }
+}
+
+/** 相對亮度 0..1，用來決定圖示要配白字還是深色字 */
+private fun luminance(argb: Int): Float {
+    val r = ((argb shr 16) and 0xFF) / 255f
+    val g = ((argb shr 8) and 0xFF) / 255f
+    val b = (argb and 0xFF) / 255f
+    return 0.299f * r + 0.587f * g + 0.114f * b
 }

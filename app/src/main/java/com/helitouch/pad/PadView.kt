@@ -2,7 +2,6 @@ package com.helitouch.pad
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.os.Handler
 import android.os.Looper
@@ -40,11 +39,17 @@ class PadView(
         onOpenConfig()
     }
 
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#CC202124") }
+    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Prefs.DEFAULT_COLOR }
 
     init {
         isClickable = true
         isHapticFeedbackEnabled = true
+    }
+
+    /** 設定圓圈顏色（ARGB，不透明）；由 PadHost 監聽設定變更即時呼叫 */
+    fun setPadColor(argb: Int) {
+        bg.color = argb or 0xFF000000.toInt()
+        invalidate()
     }
 
     override fun onDraw(c: Canvas) {

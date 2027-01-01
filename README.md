@@ -4,7 +4,8 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 
 - 懸浮鈕極簡：**只有一個圓圈**，不畫箭頭、不顯示文字；收起後變成貼邊的小圓點
 - 向下滑**快捷面板**：底部彈出一整排 **7 個圖示按鈕**（Wi‑Fi／藍牙／靜音／音量+／長亮／截圖／設定）
-- 五個方向都能在設定頁改綁 19 種動作，外觀（大小／透明度）即時套用
+- **顏色可自訂**：10 個預設色票＋色相／飽和度／亮度滑桿，圓圈、收起小點與快捷面板同步變色
+- 五個方向都能在設定頁改綁 19 種動作，外觀（大小／透明度／顏色）即時套用
 
 - 語言：Kotlin
 - minSdk 26 / targetSdk 35
@@ -46,6 +47,20 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 - 收起懸浮鈕或服務結束時也會一併關閉面板
 - 每格最寬 56dp，窄螢幕自動縮小並置中，左右各留 12dp 邊距
 - 面板視窗與懸浮球同一型別（`TYPE_ACCESSIBILITY_OVERLAY`），不會搶焦點
+- 面板底色跟隨圓圈顏色（90% 不透明）；圖示顏色自動選白或深色（依底色亮度），淺色底也看得清楚
+
+### 外觀與顏色
+
+在設定頁的「外觀」區塊可以即時調整：
+
+- **球大小**：56–140 dp
+- **透明度**：0.3–1.0
+- **圓圈顏色**：
+  - 10 個一鍵色票：石墨灰（預設）、白、紅、橘、黃、綠、青、藍、紫、桃紅
+  - 「色相／飽和度／亮度」三條 HSV 滑桿，可調出任意顏色，同步顯示 HEX 色碼與目前顏色預覽
+  - 改色即時套用：懸浮圓圈、收起後的小圓點、下滑快捷面板（底色與圖示對比色）全部一起變
+  - 顏色存在 `SharedPreferences`（`pad_color`），重開 App 仍保留；「透明度」滑桿另外控制圓圈整體透明程度
+  - 快捷面板依底色亮度自動切換白色或深色圖示（例如白底配深色圖示、深色底配白色圖示）
 
 ### 可選動作（19 種）
 
@@ -60,6 +75,7 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 
 - 五個方向的動作下拉選單，每個方向附「測」按鈕可立即試
 - 球大小（56–140 dp）、透明度（0.3–1.0）滑桿，**即時套用**不用重啟
+- 圓圈顏色：10 個預設色票＋色相／飽和度／亮度 HSV 滑桿，附 HEX 色碼與顏色預覽，**即時套用**到圓圈與快捷面板
 - 重置位置
 - 「啟動懸浮球」會啟動前景服務保活；「停止」會關閉前景服務並移除通知（無障礙仍開著時懸浮球照常顯示）
 - 五項即時診斷（懸浮窗權限、無障礙設定值、無障礙實例、前景服務、通知權限）
@@ -86,9 +102,13 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 |---|---|
 | ![設定頁](docs/screenshots/02_settings_top.png) | ![五向](docs/screenshots/03_settings_directions.png) |
 
-| 收起狀態：貼邊小圓點 |
+| 收起狀態：貼邊小圓點 | 圓圈顏色設定：色票＋HSV 滑桿 |
+|---|---|
+| ![收起](docs/screenshots/04_collapsed.png) | ![顏色設定](docs/screenshots/06_color_settings.png) |
+
+| 變更顏色後：圓圈與快捷面板同步變色（圖示自動對比） |
 |---|
-| ![收起](docs/screenshots/04_collapsed.png) |
+| ![自訂顏色](docs/screenshots/07_colored_panel.png) |
 
 ---
 
@@ -132,21 +152,21 @@ cd HeliTouch
 ```
 app/src/main/java/com/helitouch/pad/
 ├─ Action.kt               Direction / PadAction / ActionExecutor
-├─ Prefs.kt                五向映射與外觀設定的 SharedPreferences 存取
-├─ PadView.kt              自繪懸浮圓圈（只有圓圈；五向判定、收起小點、長按）
-├─ QuickPanelView.kt       下滑快捷面板（7 個自繪圖示：Wi-Fi／藍牙／靜音／音量+／長亮／截圖／設定）
-├─ PadHost.kt              懸浮球視窗宿主（加視窗／拖曳／長亮／大小／透明度）
+├─ Prefs.kt                五向映射與外觀設定（大小／透明度／顏色）的 SharedPreferences 存取
+├─ PadView.kt              自繪懸浮圓圈（只有圓圈；五向判定、收起小點、長按、顏色）
+├─ QuickPanelView.kt       下滑快捷面板（7 個自繪圖示：Wi-Fi／藍牙／靜音／音量+／長亮／截圖／設定；底色與圖示跟隨圓圈顏色）
+├─ PadHost.kt              懸浮球視窗宿主（加視窗／拖曳／收起／長亮／大小／透明度／顏色／快捷面板）
 ├─ QuickAccessService.kt   無障礙服務：全域動作、performSelect、截圖
 ├─ OverlayService.kt       前景服務（保活＋無障礙關閉時的備援）
 ├─ Panels.kt               藍牙 / Wi-Fi 面板
 ├─ SystemControls.kt       靜音 / 音量 / 亮度
 ├─ Diagnostics.kt          五項即時診斷
-└─ MainActivity.kt         Compose 設定頁
+└─ MainActivity.kt         Compose 設定頁（含顏色選擇器）
 ```
 
 ### 架構重點
 
-- **`PadHost`** 把「加視窗／拖曳／收起／長亮／大小／透明度／快捷面板」收成一個類別，由 `PadHostHolder.current` 持有唯一實例。
+- **`PadHost`** 把「加視窗／拖曳／收起／長亮／大小／透明度／顏色／快捷面板」收成一個類別，由 `PadHostHolder.current` 持有唯一實例，並監聽 `SharedPreferences` 讓外觀設定即時套用。
 - **`QuickAccessService.onServiceConnected()`** 用自己的 `WindowManager` ＋ `TYPE_ACCESSIBILITY_OVERLAY` 掛球，因此免懸浮窗權限。
 - **`OverlayService`** 只負責前景通知與保活；只有在無障礙沒開、且有懸浮窗權限時才用 `TYPE_APPLICATION_OVERLAY` 補上；停止時會一併移除前景通知。
 - **`ActionExecutor`** 是唯一的動作派發點，每個動作都有 log。
