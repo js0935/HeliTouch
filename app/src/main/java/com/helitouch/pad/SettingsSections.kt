@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -741,7 +742,9 @@ fun UpdateSection(ctx: Context, t: Int, refresh: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     rel.notes.take(1500),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 8,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.height(8.dp))

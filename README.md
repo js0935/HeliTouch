@@ -311,7 +311,7 @@ powershell -ExecutionPolicy Bypass -File tools\verify_on_emulator.ps1
 
 ## 版本紀錄
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.6.0**。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.6.1**。
 
 ---
 
