@@ -1,0 +1,71 @@
+{
+  "repo": "js0935/HeliTouch",
+  "updated": "2027-01-01T20:47:11Z",
+  "total_downloads": 9,
+  "releases": [
+    {
+      "tag": "v0.6.1",
+      "name": "HeliTouch v0.6.1",
+      "published_at": "2027-01-01T20:09:38Z",
+      "html_url": "https://github.com/js0935/HeliTouch/releases/tag/v0.6.1",
+      "prerelease": false,
+      "downloads": 3,
+      "assets": [
+        {
+          "name": "HeliTouch-v0.6.1.apk",
+          "size": 6589442,
+          "downloads": 3,
+          "url": "https://github.com/js0935/HeliTouch/releases/download/v0.6.1/HeliTouch-v0.6.1.apk"
+        }
+      ]
+    },
+    {
+      "tag": "v0.6.0",
+      "name": "HeliTouch v0.6.0",
+      "published_at": "2027-01-01T20:03:41Z",
+      "html_url": "https://github.com/js0935/HeliTouch/releases/tag/v0.6.0",
+      "prerelease": false,
+      "downloads": 1,
+      "assets": [
+        {
+          "name": "HeliTouch-v0.6.0.apk",
+          "size": 6589442,
+          "downloads": 1,
+          "url": "https://github.com/js0935/HeliTouch/releases/download/v0.6.0/HeliTouch-v0.6.0.apk"
+        }
+      ]
+    },
+    {
+      "tag": "v0.5.1",
+      "name": "HeliTouch v0.5.1",
+      "published_at": "2027-01-01T18:24:56Z",
+      "html_url": "https://github.com/js0935/HeliTouch/releases/tag/v0.5.1",
+      "prerelease": false,
+      "downloads": 2,
+      "assets": [
+        {
+          "name": "HeliTouch-v0.5.1.apk",
+          "size": 6572498,
+          "downloads": 2,
+          "url": "https://github.com/js0935/HeliTouch/releases/download/v0.5.1/HeliTouch-v0.5.1.apk"
+        }
+      ]
+    },
+    {
+      "tag": "v0.5.0",
+      "name": "HeliTouch v0.5.0",
+      "published_at": "2027-01-01T16:02:13Z",
+      "html_url": "https://github.com/js0935/HeliTouch/releases/tag/v0.5.0",
+      "prerelease": false,
+      "downloads": 3,
+      "assets": [
+        {
+          "name": "HeliTouch-v0.5.0.apk",
+          "size": 6572498,
+          "downloads": 3,
+          "url": "https://github.com/js0935/HeliTouch/releases/download/v0.5.0/HeliTouch-v0.5.0.apk"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # HeliTouch
 
+[![Downloads](https://img.shields.io/github/downloads/js0935/HeliTouch/total?label=downloads&logo=github)](docs/downloads.md)
+[![Release](https://img.shields.io/github/v/release/js0935/HeliTouch?label=release&logo=github)](https://github.com/js0935/HeliTouch/releases/latest)
+[![Android CI](https://github.com/js0935/HeliTouch/actions/workflows/android.yml/badge.svg)](https://github.com/js0935/HeliTouch/actions/workflows/android.yml)
+
 Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之上，**點一下＝返回**、**左右上下滑＝自訂動作**，不需 root。
 
 - 懸浮鈕極簡：**只有一個圓圈**，不畫箭頭、不顯示文字；收起後變成貼邊的小圓點
@@ -291,6 +295,10 @@ adb shell run-as com.helitouch.pad cat shared_prefs/pad.xml
 adb shell am start -n com.helitouch.pad/.MainActivity -d "heli://test/VOL_UP"
 ```
 
+### 下載統計腳本
+
+`tools/download_stats.py` 會向 GitHub Releases API 取得每個 APK 的下載次數，更新 `docs/downloads.md`、`docs/downloads.json`、`docs/downloads_history.csv`。設定環境變數 `GITHUB_TOKEN` 可避免 API 速率限制。
+
 ### 一鍵驗證腳本
 
 `tools/verify_on_emulator.ps1` 會：啟動 AVD → 安裝 → 驗證「免權限 a11y 路徑」→ 驗證「無 a11y 備援路徑」→ 跑手勢冒煙測試（返回、選擇鍵、收起）。
@@ -312,6 +320,20 @@ powershell -ExecutionPolicy Bypass -File tools\verify_on_emulator.ps1
 - 備份檔僅包含 HeliTouch 的設定，不含系統權限授予狀態。
 
 ---
+
+## 下載統計
+
+- README 頂部徽章（shields.io）即時顯示全部 Release 的**總下載次數**
+- 完整表格（各版本／APK 檔案／下載次數／每日成長）：[docs/downloads.md](docs/downloads.md)
+- 機器可讀資料：[docs/downloads.json](docs/downloads.json)；每日總數快照：[docs/downloads_history.csv](docs/downloads_history.csv)
+- 由 `.github/workflows/download-stats.yml` 於**每天 UTC 00:17**、**發佈新 Release** 及手動觸發時執行 `tools/download_stats.py` 自動更新並提交
+- 也可隨時在本機查詢：
+
+```powershell
+python tools\download_stats.py
+# 或直接看 GitHub API
+gh api "repos/js0935/HeliTouch/releases?per_page=100"
+```
 
 ## 版本紀錄
 
