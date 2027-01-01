@@ -1,5 +1,11 @@
 # 版本紀錄
 
+## v0.5.1 — 2027-01-02
+
+### 修正
+
+- **鎖屏解鎖後懸浮球消失**：Android 14+ 以 `RECEIVER_NOT_EXPORTED` 註冊時收不到 `ACTION_USER_PRESENT`，導致鎖屏隱藏狀態卡住；改為 `RECEIVER_EXPORTED`（皆為 protected broadcast），並在每次無障礙視窗事件重查鎖屏狀態、隱藏期間每秒重查一次，解鎖後 1 秒內恢復顯示，不需重啟無障礙服務。
+
 ## v0.5.0 — 2027-01-01
 
 ### 新增

@@ -36,9 +36,20 @@ class QuickAccessService : AccessibilityService() {
     private var imeTop = 0
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private var lastLockHide: Boolean? = null
+    private var lockRecheckScheduled = false
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             Log.d(TAG, "screen broadcast ${intent?.action}")
+            refreshLockState()
+        }
+    }
+
+    /** 隱藏期間每秒重查一次鎖屏狀態，避免 OEM 沒送 USER_PRESENT 或事件漏收時卡在隱藏 */
+    private val lockRecheck = object : Runnable {
+        override fun run() {
+            lockRecheckScheduled = false
             refreshLockState()
         }
     }
@@ -83,6 +94,7 @@ class QuickAccessService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         Log.d(TAG, "a11y UNBOUND")
         ActionExecutor.a11y = null
+        mainHandler.removeCallbacks(lockRecheck)
         unregisterScreenReceiver()
         releaseHost()
         return super.onUnbind(intent)
@@ -91,6 +103,7 @@ class QuickAccessService : AccessibilityService() {
     override fun onDestroy() {
         Log.d(TAG, "a11y destroyed")
         ActionExecutor.a11y = null
+        mainHandler.removeCallbacks(lockRecheck)
         unregisterScreenReceiver()
         releaseHost()
         super.onDestroy()
@@ -113,7 +126,9 @@ class QuickAccessService : AccessibilityService() {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         try {
-            ContextCompat.registerReceiver(this, screenReceiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
+            // 系統廣播（SCREEN_ON/OFF、USER_PRESENT）在 Android 14+ 用 NOT_EXPORTED 可能收不到 USER_PRESENT，
+            // 這些都是 protected broadcast，用 EXPORTED 才穩定收到解鎖事件。
+            ContextCompat.registerReceiver(this, screenReceiver, f, ContextCompat.RECEIVER_EXPORTED)
             receiverRegistered = true
         } catch (t: Throwable) {
             Log.e(TAG, "registerReceiver failed", t)
@@ -132,10 +147,23 @@ class QuickAccessService : AccessibilityService() {
     private fun refreshLockState() {
         val km = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
         val pm = getSystemService(POWER_SERVICE) as PowerManager
-        val locked = !pm.isInteractive || km.isKeyguardLocked
-        val hide = locked && Prefs.hideOnLock(this)
-        Log.d(TAG, "lockState interactive=${pm.isInteractive} keyguard=${km.isKeyguardLocked} hide=$hide")
+        val interactive = pm.isInteractive
+        val keyguard = km.isKeyguardLocked
+        val hide = (!interactive || keyguard) && Prefs.hideOnLock(this)
+        if (lastLockHide != hide) {
+            lastLockHide = hide
+            Log.d(TAG, "lockState interactive=$interactive keyguard=$keyguard hide=$hide")
+        }
         host?.setLockedHidden(hide)
+        if (hide) {
+            if (!lockRecheckScheduled) {
+                lockRecheckScheduled = true
+                mainHandler.postDelayed(lockRecheck, 1000L)
+            }
+        } else {
+            mainHandler.removeCallbacks(lockRecheck)
+            lockRecheckScheduled = false
+        }
     }
 
     /* ---------- 前景 App 追蹤與鍵盤讓位 ---------- */
@@ -144,10 +172,15 @@ class QuickAccessService : AccessibilityService() {
         if (event == null) return
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                // 解鎖時不一定收得到 USER_PRESENT；視窗事件也順便重查鎖屏狀態
+                refreshLockState()
                 updateForeground(event.packageName?.toString(), event.className?.toString() ?: "")
                 if (imeVisible) updateIme()
             }
-            AccessibilityEvent.TYPE_WINDOWS_CHANGED -> updateIme()
+            AccessibilityEvent.TYPE_WINDOWS_CHANGED -> {
+                refreshLockState()
+                updateIme()
+            }
         }
     }
 
