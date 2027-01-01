@@ -1,0 +1,58 @@
+name: 問題回報 / Bug report
+description: 回報 HeliTouch 的錯誤或異常行為
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝回報！請盡量填寫以下資訊，方便重現問題。
+  - type: input
+    id: version
+    attributes:
+      label: HeliTouch 版本
+      description: 設定頁或 Release 上的版本號
+      placeholder: "v0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 裝置與 Android 版本
+      placeholder: "Pixel 8 / Android 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 懸浮球模式
+      options:
+        - 無障礙服務（預設）
+        - 前景服務（OverlayService）
+        - 不確定
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟
+      placeholder: |
+        1. 開啟 ...
+        2. 在 ... App 中
+        3. 向下滑 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期結果
+  - type: textarea
+    id: actual
+    attributes:
+      label: 實際結果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: logcat（選填）
+      description: 可用 `adb logcat -s HeliTouch:V` 取得
+      render: text

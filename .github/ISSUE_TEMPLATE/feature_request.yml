@@ -1,0 +1,27 @@
+name: 功能建議 / Feature request
+description: 想新增的動作、觸發或設定選項
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解決什麼問題／使用情境
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 希望的功能
+      placeholder: "例如：新增某個動作、某種觸發、面板樣式…"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 目前暫時的替代做法
+  - type: input
+    id: android
+    attributes:
+      label: 你的 Android 版本
+      placeholder: "Android 15"

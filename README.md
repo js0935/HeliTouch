@@ -3,82 +3,122 @@
 Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之上，**點一下＝返回**、**左右上下滑＝自訂動作**，不需 root。
 
 - 懸浮鈕極簡：**只有一個圓圈**，不畫箭頭、不顯示文字；收起後變成貼邊的小圓點
-- 向下滑**快捷面板**：底部彈出一整排 **7 個圖示按鈕**（Wi‑Fi／藍牙／靜音／音量+／長亮／截圖／設定）
-- **顏色可自訂**：10 個預設色票＋色相／飽和度／亮度滑桿，圓圈、收起小點與快捷面板同步變色
-- 五個方向都能在設定頁改綁 19 種動作，外觀（大小／透明度／顏色）即時套用
+- **7 種觸發**：五向＋長按＋雙擊（雙擊預設關閉，不延遲單擊返回）
+- **31 種動作**：全域操作、手電筒、媒體控制、自動旋轉／亮度、螢幕錄影、分割畫面、電源選單、開啟指定 App…全部可在設定頁改綁
+- **下滑快捷面板**：純圖示列，可自訂 1–9 個按鈕、排序、逾時 2–15 秒、頂部／底部位置
+- **徑向選單**：最多 6 個捷徑，按住圓圈拖向目標放開即執行，中央顯示目前選取的動作名稱
+- **顏色可自訂**：10 個預設色票＋色相／飽和度／亮度滑桿，圓圈、收起小點、快捷面板、徑向選單同步變色
+- **App 情境規則**：可為個別 App 覆寫任一種觸發動作；也可在指定 App 中自動隱藏懸浮球
+- **體驗細節**：鍵盤彈出自動上移、鎖屏隱藏、直向／橫向分開記憶位置、靠邊吸附、安全區避讓、觸覺回饋（關／標準／強）
+- **介面**：主題（跟隨系統／淺色／深色）、語言（繁體中文／English／简体中文）、JSON 備份與還原
 
 - 語言：Kotlin
 - minSdk 26 / targetSdk 35
-- UI：Jetpack Compose（設定頁）＋ 自繪 `View`（懸浮圓圈與快捷面板圖示）
+- UI：Jetpack Compose（設定頁）＋ 自繪 `View`（懸浮圓圈、快捷面板、徑向選單）
 - 授權：MIT
 
 ---
 
 ## 功能特色
 
-### 五向手勢（預設）
+### 7 種觸發（預設）
 
-| 手勢 | 預設動作 | 說明 |
+| 觸發 | 預設動作 | 說明 |
 |---|---|---|
 | 點擊（中心） | **返回** | 全域返回鍵 |
 | 向右滑 | **選擇鍵** | 模擬 DPAD 中鍵／OK：點擊目前焦點元件 |
 | 向上滑 | **收起懸浮鈕** | 縮成邊緣小點，點一下還原 |
 | 向左滑 | **首頁** | 全域 Home |
-| 向下滑 | **快捷面板** | 底部彈出一整排 7 個圖示按鈕：Wi‑Fi／藍牙／靜音／音量+／長亮／截圖／設定 |
-| 長按 | 開啟設定頁 | 任何時候長按球都可以回到設定 |
+| 向下滑 | **快捷面板** | 彈出一整排純圖示按鈕 |
+| 長按 | **HeliTouch 設定** | 開啟設定頁；可改成「徑向選單」或其他動作 |
+| 雙擊 | **無** | 預設關閉（不延遲單擊返回）；改成任一動作或「徑向選單」即可啟用 |
 
-五個方向都可以在設定頁自由改綁下列任一動作。
+七種觸發都能在設定頁改綁下列任一動作，並附「測」按鈕可立即試。雙擊啟用後，單擊會延遲約 0.3 秒以分辨雙擊。
 
-### 下滑快捷面板（圖示列）
+### 下滑快捷面板（純圖示列）
 
-在懸浮圓圈上**向下滑**，畫面底部中央會彈出一排 7 個圖示（無文字），點一下即執行並自動收起：
+- 可自由增減、排序，**最多 9 項**，所有動作都有對應的自繪圖示
+- 預設 7 項：Wi‑Fi 面板、藍牙面板、靜音切換、音量 +、螢幕長亮、截圖、系統設定
+- 顯示位置可選**底部／頂部**，逾時可調 **2–15 秒**（預設 6 秒）
+- 點面板外、再下滑一次、收起懸浮鈕或逾時 → 自動收起
+- 面板為純圖示；**長按圖示**會顯示該動作的名稱
+- 面板底色跟隨圓圈顏色（90% 不透明）；圖示顏色自動選白或深色（依底色亮度）
+- 每格最寬 56dp，窄螢幕或項目多時自動縮小並置滿一排
 
-| 圖示 | 動作 | 說明 |
-|---|---|---|
-| Wi‑Fi 扇形 | Wi‑Fi 面板 | 開系統 Wi‑Fi 面板（Android 10+） |
-| 藍牙符號 | 藍牙面板 | 開藍牙設定頁 |
-| 喇叭＋× | 靜音切換 | 靜音／正常切換（需勿擾模式存取權） |
-| 喇叭＋聲波 | 音量 + | 媒體音量 +1 |
-| 眼睛 | 螢幕長亮 | 切換 `FLAG_KEEP_SCREEN_ON`，開著時不自動熄屏 |
-| 四角取景框＋圓點 | 截圖 | 截圖存到 `Pictures/HeliTouch`（Android 11+） |
-| 三條滑桿 | 系統設定 | 開系統設定首頁 |
+### 徑向選單
 
-- 點面板外、再下滑一次、或 6 秒逾時 → 面板自動收起
-- 收起懸浮鈕或服務結束時也會一併關閉面板
-- 每格最寬 56dp，窄螢幕自動縮小並置中，左右各留 12dp 邊距
-- 面板視窗與懸浮球同一型別（`TYPE_ACCESSIBILITY_OVERLAY`），不會搶焦點
-- 面板底色跟隨圓圈顏色（90% 不透明）；圖示顏色自動選白或深色（依底色亮度），淺色底也看得清楚
+- 最多 **6 項**，預設：返回、首頁、最近任務、截圖、手電筒、快捷面板
+- 把長按或雙擊設為「徑向選單」後：按住圓圈不放 → 環狀選單展開 → 拖向目標圖示放開即執行；拖回中心附近放開取消
+- 由任一動作開啟時為可觸控全螢幕模式：直接點圖示或拖曳選取
+- 選取時中央會顯示該動作的名稱，並有觸覺回饋
+- 環的中心會自動夾在安全區內：懸浮球靠邊時選單不會超出畫面
+- 底色與圖示跟隨圓圈顏色
 
-### 外觀與顏色
-
-在設定頁的「外觀」區塊可以即時調整：
+### 外觀、主題與語言
 
 - **球大小**：56–140 dp
 - **透明度**：0.3–1.0
-- **圓圈顏色**：
-  - 10 個一鍵色票：石墨灰（預設）、白、紅、橘、黃、綠、青、藍、紫、桃紅
-  - 「色相／飽和度／亮度」三條 HSV 滑桿，可調出任意顏色，同步顯示 HEX 色碼與目前顏色預覽
-  - 改色即時套用：懸浮圓圈、收起後的小圓點、下滑快捷面板（底色與圖示對比色）全部一起變
-  - 顏色存在 `SharedPreferences`（`pad_color`），重開 App 仍保留；「透明度」滑桿另外控制圓圈整體透明程度
-  - 快捷面板依底色亮度自動切換白色或深色圖示（例如白底配深色圖示、深色底配白色圖示）
+- **圓圈顏色**：10 個一鍵色票（石墨灰、白、紅、橘、黃、綠、青、藍、紫、桃紅）＋「色相／飽和度／亮度」HSV 滑桿，同步顯示 HEX 色碼與目前顏色預覽
+- 改色即時套用：懸浮圓圈、收起小點、快捷面板、徑向選單（底色與圖示對比色）一起變
+- **主題**：跟隨系統／淺色／深色
+- **語言**：繁體中文（預設）／English／简体中文；設定頁、動作名稱、提示與診斷全部跟著切換
+- **觸覺回饋**：關／標準／強
 
-### 可選動作（19 種）
+### 自動化與手勢
+
+- **鍵盤彈出時自動上移**：偵測輸入法視窗，把懸浮球移到鍵盤上方；鍵盤收起後回到原位
+- **鎖屏時隱藏懸浮球**：螢幕關閉或鎖屏時隱藏，解鎖後恢復
+- **在指定 App 中自動隱藏**：可多選 App，進入這些 App 時懸浮球隱藏且不可點
+- **拖曳後吸附左右邊緣**：放開後以動畫吸附到最近的左右邊緣（可關閉）
+- **直向／橫向分開記憶位置**：轉向後各自記住自己的位置
+- **安全區避讓**：位置會避開狀態列、導覽列與瀏海（`WindowInsets`／`currentWindowMetrics`）
+
+### App 情境規則
+
+- 為個別 App 覆寫任一種觸發動作（例如在閱讀 App 把「向右滑」改成音量 +）
+- 未覆寫的觸發沿用全域設定；規則以目前前景 App 即時套用
+- 前景 App 由無障礙服務的視窗事件追蹤（忽略系統列、輸入法與自己的懸浮視窗）
+
+### 備份與還原
+
+- 所有設定（外觀、7 種觸發、面板與徑向選單項目、自動化、App 規則）可**匯出成 JSON 檔**
+- 換機或重裝後匯入即可還原；檔案透過系統文件選擇器（SAF）存取，不需儲存權限
+- JSON 保留型別（布林／整數／長整數／浮點／字串／字串集合），匯入採整份取代
+
+### 可選動作（31 種）
 
 | 分類 | 動作 |
 |---|---|
-| 全域 | 返回、首頁、最近任務、選擇鍵、通知欄、快捷設定、鎖屏、截圖 |
-| 懸浮球 | 收起懸浮鈕、螢幕長亮、快捷面板 |
-| 系統 | 音量 +／−、靜音切換、亮度 +／− |
-| 面板 | 藍牙、Wi-Fi、系統設定 |
+| 全域 | 返回、首頁、最近任務、選擇鍵、通知欄、快捷設定、鎖屏、截圖、分割畫面、電源選單 |
+| 懸浮球 | 收起懸浮鈕、螢幕長亮、快捷面板、徑向選單 |
+| 系統 | 音量 +／−、靜音切換、亮度 +／−、手電筒、播放／暫停、下一首、上一首、自動旋轉切換、自動亮度切換、藍牙面板、Wi‑Fi 面板 |
+| App／設定 | 開啟 App（可挑目標 App）、系統設定、HeliTouch 設定 |
+| 錄影 | 螢幕錄影 |
+
+- 分割畫面、電源選單需要 Android 12+；鎖屏需要 Android 9+；截圖需要 Android 11+
+- 手電筒使用 `CameraManager.setTorchMode`，**不需要相機權限**，並會同步系統實際開關狀態
+- 媒體控制使用 `AudioManager.dispatchMediaKeyEvent`（播放／暫停、下一首、上一首）
+- 自動旋轉／自動亮度／亮度 ± 需要「修改系統設定」權限
+- 靜音切換需要「勿擾模式存取權」
+
+### 螢幕錄影
+
+- 由任一觸發或快捷面板啟動：先顯示系統螢幕錄影同意畫面，同意後開始錄影
+- 使用 `MediaProjection` ＋ `MediaRecorder`（H.264／MP4，無音軌），長邊上限 1280
+- 前景服務（型別 `mediaProjection`）＋ 常駐通知，通知上有「停止」按鈕
+- 停止後儲存到 `Movies/HeliTouch/`（MediaStore，Android 10+）；失敗時留在 App 專屬資料夾
+- 注意：錄影會連懸浮球與選單一起錄進去
 
 ### 設定頁
 
-- 五個方向的動作下拉選單，每個方向附「測」按鈕可立即試
-- 球大小（56–140 dp）、透明度（0.3–1.0）滑桿，**即時套用**不用重啟
-- 圓圈顏色：10 個預設色票＋色相／飽和度／亮度 HSV 滑桿，附 HEX 色碼與顏色預覽，**即時套用**到圓圈與快捷面板
-- 重置位置
-- 「啟動懸浮球」會啟動前景服務保活；「停止」會關閉前景服務並移除通知（無障礙仍開著時懸浮球照常顯示）
-- 五項即時診斷（懸浮窗權限、無障礙設定值、無障礙實例、前景服務、通知權限）
+- 七項即時診斷（懸浮窗權限、無障礙設定值、無障礙連線、懸浮球服務、通知權限、修改系統設定、勿擾模式存取權），全部以目前語言顯示
+- 一鍵前往各權限頁面、啟動／停止前景服務、重置位置
+- 外觀與語言、7 種觸發（各附「測」）、開啟 App 的目標 App 選擇器
+- 快捷面板與徑向選單清單編輯器（新增／排序／刪除，達上限提示）
+- 自動化開關、隱藏 App 選擇器、觸覺回饋
+- App 情境規則編輯器（加入 App、逐一覆寫 7 種觸發）
+- 備份／還原（SAF）
+- 所有外觀、大小、透明度、顏色設定即時套用，不用重啟
 
 ---
 
@@ -86,41 +126,53 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 
 1. 安裝 APK（或從原始碼建置，見下方「建置」）後開啟 **HeliTouch**
 2. 點「**無障礙設定**」→ 找到 **HeliTouch** → 開啟（必要）
-3. 回到 App 點「**啟動懸浮球**」，並允許通知權限（Android 13+）
-4. 畫面上會出現一顆半透明圓圈：**拖曳**可移動位置，**點一下＝返回**，**左右上下滑**執行對應動作，**長按**開啟設定頁
-5. 想到修改動作或外觀：長按圓圈，或在 App 內調整
+3. 回到 App，視需要允許「**通知權限**」（Android 13+）、「**勿擾權限**」（要用靜音切換時）、「**修改系統設定**」（要用亮度／自動旋轉時）
+4. 畫面上會出現一顆半透明圓圈：**拖曳**可移動位置（靠邊會吸附），**點一下＝返回**，**左右上下滑**執行對應動作，**長按**開啟設定頁（可改成徑向選單或其他動作）
+5. 想修改動作、面板、顏色或語言：長按圓圈開啟設定頁，或在 App 內調整
+
+> 只用無障礙服務就能掛懸浮球（`TYPE_ACCESSIBILITY_OVERLAY`），**不需要**「顯示在其他應用程式上層」權限；「啟動懸浮球」是額外的保活路徑，沒開也不影響使用。
 
 ---
 
 ## 截圖
 
-| 主畫面：只有一個圓圈 | 下滑快捷面板：7 個圖示 |
+| 主畫面：只有一個圓圈 | 設定頁：七項診斷＋外觀與語言 |
 |---|---|
-| ![主畫面](docs/screenshots/01_home_pad.png) | ![快捷面板](docs/screenshots/05_quick_panel.png) |
+| ![主畫面](docs/screenshots/01_home_pad.png) | ![設定頁](docs/screenshots/02_settings_top.png) |
 
-| 設定頁（診斷＋權限） | 五向動作設定 |
+| 7 種觸發動作 | 圓圈顏色：色票＋HSV 滑桿 |
 |---|---|
-| ![設定頁](docs/screenshots/02_settings_top.png) | ![五向](docs/screenshots/03_settings_directions.png) |
+| ![觸發動作](docs/screenshots/03_settings_directions.png) | ![顏色設定](docs/screenshots/06_color_settings.png) |
 
-| 收起狀態：貼邊小圓點 | 圓圈顏色設定：色票＋HSV 滑桿 |
+| 收起狀態：貼邊小圓點 | 下滑快捷面板：純圖示列 |
 |---|---|
-| ![收起](docs/screenshots/04_collapsed.png) | ![顏色設定](docs/screenshots/06_color_settings.png) |
+| ![收起](docs/screenshots/04_collapsed.png) | ![快捷面板](docs/screenshots/05_quick_panel.png) |
 
-| 變更顏色後：圓圈與快捷面板同步變色（圖示自動對比） |
-|---|
-| ![自訂顏色](docs/screenshots/07_colored_panel.png) |
+| 徑向選單：拖向目標放開執行 | 快捷面板／徑向選單項目編輯器 |
+|---|---|
+| ![徑向選單](docs/screenshots/08_radial_menu.png) | ![清單編輯](docs/screenshots/09_settings_radial.png) |
+
+| 自動化與手勢、App 情境規則 | 備份與還原 |
+|---|---|
+| ![自動化](docs/screenshots/10_settings_automation.png) | ![App 規則與備份](docs/screenshots/13_settings_profiles.png) |
+
+| 鍵盤彈出時自動上移 | English 介面 |
+|---|---|
+| ![鍵盤讓位](docs/screenshots/11_ime_avoid.png) | ![English](docs/screenshots/12_settings_english.png) |
 
 ---
 
 ## 系統需求與權限
 
-| 權限 | 用途 | 必要性 |
+| 權限／項目 | 用途 | 必要性 |
 |---|---|---|
-| 無障礙服務（`QuickAccessService`） | 全域動作（返回／首頁／選擇鍵／鎖屏／截圖） | **必要** |
-| 通知（Android 13+） | 前景服務通知 | 必要 |
+| 無障礙服務（`QuickAccessService`） | 全域動作、選擇鍵、截圖、前景 App 追蹤、鍵盤偵測、螢幕鎖定偵測 | **必要** |
+| 通知（Android 13+） | 螢幕錄影前景服務通知 | 使用錄影時必要 |
 | 顯示在其他應用程式上層 | 沒有無障礙時的備援路徑 | 可選 |
 | 勿擾模式存取權 | 靜音切換 | 只在使用「靜音切換」時需要 |
-| 修改系統設定 | 亮度調整 | 只在使用「亮度 ±」時需要 |
+| 修改系統設定 | 亮度 ±、自動旋轉、自動亮度 | 只在使用這些動作時需要 |
+| 螢幕錄影同意 | 每次開始錄影時由系統詢問 | 錄影時必要 |
+| 手電筒 | `CameraManager.setTorchMode` | 免權限 |
 
 > **重點**：無障礙服務開著的時候，懸浮球是用 `TYPE_ACCESSIBILITY_OVERLAY` 掛上去的，**不需要**「顯示在其他應用程式上層」權限。只有無障礙沒開時才會退回 `TYPE_APPLICATION_OVERLAY`。
 
@@ -145,31 +197,58 @@ cd HeliTouch
 
 產物：`app/build/outputs/apk/debug/app-debug.apk`
 
+### 簽章 Release
+
+在專案根目錄建立 `keystore.properties`（已列入 `.gitignore`）：
+
+```properties
+storeFile=keystore/helitouch.jks
+storePassword=YOUR_STORE_PASSWORD
+keyAlias=helitouch
+keyPassword=YOUR_KEY_PASSWORD
+```
+
+```bash
+./gradlew assembleRelease
+```
+
+產物：`app/build/outputs/apk/release/app-release.apk`（若無 `keystore.properties` 則為未簽章）
+
 ---
 
 ## 專案結構
 
 ```
 app/src/main/java/com/helitouch/pad/
-├─ Action.kt               Direction / PadAction / ActionExecutor
-├─ Prefs.kt                五向映射與外觀設定（大小／透明度／顏色）的 SharedPreferences 存取
-├─ PadView.kt              自繪懸浮圓圈（只有圓圈；五向判定、收起小點、長按、顏色）
-├─ QuickPanelView.kt       下滑快捷面板（7 個自繪圖示：Wi-Fi／藍牙／靜音／音量+／長亮／截圖／設定；底色與圖示跟隨圓圈顏色）
-├─ PadHost.kt              懸浮球視窗宿主（加視窗／拖曳／收起／長亮／大小／透明度／顏色／快捷面板）
-├─ QuickAccessService.kt   無障礙服務：全域動作、performSelect、截圖
+├─ Action.kt               PadAction（31 種動作）/ ActionExecutor / AppState
+├─ Prefs.kt                Trigger、動作映射、App 覆寫、外觀、選項、面板／徑向清單、JSON 備份
+├─ Tr.kt                   三語字串與動作／觸發名稱
+├─ Icons.kt                所有動作的共用自繪圖示
+├─ PadView.kt              懸浮圓圈（五向＋長按＋雙擊、收起小點、觸覺、徑向座標轉發）
+├─ QuickPanelView.kt       下滑快捷面板（純圖示、長按提示、對比色）
+├─ RadialMenuView.kt       徑向選單（安全區夾取、最近圖示選取、中央名稱）
+├─ PadHost.kt              視窗宿主（拖曳吸附、直橫向位置、安全區、鍵盤讓位、鎖屏／App 隱藏、面板／徑向）
+├─ QuickAccessService.kt   無障礙服務：全域動作、performSelect、截圖、前景 App、IME、鎖屏
 ├─ OverlayService.kt       前景服務（保活＋無障礙關閉時的備援）
+├─ ScreenRecordService.kt  螢幕錄影前景服務（MediaProjection + MediaRecorder）
+├─ RecordRequestActivity.kt 取得系統螢幕錄影同意
+├─ SystemControls.kt       靜音／音量／亮度／手電筒／媒體鍵／自動旋轉／自動亮度
 ├─ Panels.kt               藍牙 / Wi-Fi 面板
-├─ SystemControls.kt       靜音 / 音量 / 亮度
-├─ Diagnostics.kt          五項即時診斷
-└─ MainActivity.kt         Compose 設定頁（含顏色選擇器）
+├─ Diagnostics.kt          七項即時診斷
+├─ MainActivity.kt         Compose 設定頁
+├─ SettingsSections.kt     設定頁各區塊（外觀、觸發、面板、徑向、自動化、規則、備份）
+├─ SettingsComponents.kt   共用元件（下拉選單、開關、清單編輯器）
+└─ AppPicker.kt            App 選擇器與背景載入
 ```
 
 ### 架構重點
 
-- **`PadHost`** 把「加視窗／拖曳／收起／長亮／大小／透明度／顏色／快捷面板」收成一個類別，由 `PadHostHolder.current` 持有唯一實例，並監聽 `SharedPreferences` 讓外觀設定即時套用。
+- **`PadHost`** 把「加視窗／拖曳／收起／長亮／大小／透明度／顏色／快捷面板／徑向選單／位置記憶／安全區／鍵盤讓位／自動隱藏」收成一個類別，由 `PadHostHolder.current` 持有唯一實例，並監聽 `SharedPreferences` 讓外觀設定即時套用。
 - **`QuickAccessService.onServiceConnected()`** 用自己的 `WindowManager` ＋ `TYPE_ACCESSIBILITY_OVERLAY` 掛球，因此免懸浮窗權限。
-- **`OverlayService`** 只負責前景通知與保活；只有在無障礙沒開、且有懸浮窗權限時才用 `TYPE_APPLICATION_OVERLAY` 補上；停止時會一併移除前景通知。
+- **`QuickAccessService`** 也負責前景 App 追蹤（`TYPE_WINDOW_STATE_CHANGED`）、輸入法視窗偵測（`TYPE_WINDOWS_CHANGED` ＋ `windows`）、螢幕鎖定廣播。
+- **`Prefs`** 是唯一設定來源：`Trigger` × `PadAction`、`profile_<pkg>_<Trigger>` 覆寫、`panel_items`／`radial_items`、JSON 匯入匯出。
 - **`ActionExecutor`** 是唯一的動作派發點，每個動作都有 log。
+- **`ScreenRecordService`** 由 `RecordRequestActivity` 取得同意後以 `mediaProjection` 型別前景服務啟動，停止時寫入 MediaStore。
 
 ---
 
@@ -181,6 +260,16 @@ adb logcat -s HeliTouch:V
 
 # 確認懸浮球視窗與型別（ACCESSIBILITY_OVERLAY / APPLICATION_OVERLAY）
 adb shell dumpsys window windows | findstr "helitouch"
+
+# 看目前設定（debug build）
+adb shell run-as com.helitouch.pad cat shared_prefs/pad.xml
+```
+
+### Debug 測試入口（僅 debug build）
+
+```powershell
+# 直接執行某個動作（不經手勢），例如 VOL_UP / RADIAL_MENU / SCREEN_RECORD
+adb shell am start -n com.helitouch.pad/.MainActivity -d "heli://test/VOL_UP"
 ```
 
 ### 一鍵驗證腳本
@@ -197,10 +286,17 @@ powershell -ExecutionPolicy Bypass -File tools\verify_on_emulator.ps1
 
 - 系統敏感畫面（設定中的權限頁等）會把非系統懸浮窗強制隱藏，這是 Android 12+ 的行為，回到一般畫面即恢復。
 - `am force-stop` 會把無障礙服務從 `ENABLED_ACCESSIBILITY_SERVICES` 清掉，需重新開啟。
-- 截圖需要 Android 11+（API 30）。
-- 鎖屏需要 Android 9+（API 28）。
-- 靜音切換需要使用者手動授予「勿擾模式存取權」。
-- 亮度調整需要使用者手動授予「修改系統設定」權限。
+- 截圖需要 Android 11+（API 30）；鎖屏需要 Android 9+（API 28）；分割畫面／電源選單需要 Android 12+（API 31）。
+- 螢幕錄影每次開始都需要系統同意；Android 14+ 可在同意畫面選擇「整個螢幕」或「單一應用程式」。錄影會包含懸浮球。
+- 靜音切換需要手動授予「勿擾模式存取權」；亮度／自動旋轉／自動亮度需要「修改系統設定」權限。
+- 隱藏 App 與情境規則以套件名比對，部分 App 的子活動可能使用不同套件名（例如 Google 設定的搜尋頁）。
+- 備份檔僅包含 HeliTouch 的設定，不含系統權限授予狀態。
+
+---
+
+## 版本紀錄
+
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.5.0**。
 
 ---
 

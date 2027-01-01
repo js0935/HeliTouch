@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -23,6 +24,7 @@ class OverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        running = true
 
         // 先滿足 startForegroundService 的 5 秒規則
         startForegroundCompat()
@@ -57,7 +59,7 @@ class OverlayService : Service() {
             NotificationChannel(CHANNEL, "HeliTouch", NotificationManager.IMPORTANCE_LOW)
         )
         val n: Notification = Notification.Builder(this, CHANNEL)
-            .setContentTitle("HeliTouch 運行中")
+            .setContentTitle(tr(this, "HeliTouch 運行中", "HeliTouch running", "HeliTouch 运行中"))
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
             .build()
@@ -70,6 +72,7 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         // 停止服務時一併移除前景通知，避免通知列留下孤兒通知
         stopForeground(STOP_FOREGROUND_REMOVE)
         if (host != null && PadHostHolder.current === host) {
@@ -80,6 +83,11 @@ class OverlayService : Service() {
         super.onDestroy()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        host?.onConfigurationChanged()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
@@ -87,5 +95,9 @@ class OverlayService : Service() {
         const val ACTION_RESET_POSITION = "com.helitouch.pad.RESET_POSITION"
         private const val CHANNEL = "heli_pad"
         private const val NOTIF_ID = 1
+
+        /** 前景服務是否在跑（避免在設定頁主執行緒呼叫 getRunningServices 造成卡頓） */
+        @Volatile
+        var running: Boolean = false
     }
 }

@@ -2,24 +2,46 @@
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 
 class QuickAccessService : AccessibilityService() {
 
     private var host: PadHost? = null
+    private var receiverRegistered = false
+    private var imeVisible = false
+    private var imeTop = 0
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            Log.d(TAG, "screen broadcast ${intent?.action}")
+            refreshLockState()
+        }
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -35,11 +57,33 @@ class QuickAccessService : AccessibilityService() {
                 PadHostHolder.current = h
             }
         }
+        registerScreenReceiver()
+        refreshLockState()
+        mainHandler.postDelayed({
+            detectForeground()
+            updateIme()
+        }, 400L)
+    }
+
+    /** 服務連線時的主動式前景偵測（之後靠視窗事件更新） */
+    private fun detectForeground() {
+        try {
+            val app = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isActive }
+                ?: windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            val pkg = app?.root?.packageName?.toString()
+            if (!pkg.isNullOrEmpty()) {
+                Log.d(TAG, "initial foreground pkg=$pkg")
+                updateForeground(pkg, "")
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "detectForeground failed", t)
+        }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
         Log.d(TAG, "a11y UNBOUND")
         ActionExecutor.a11y = null
+        unregisterScreenReceiver()
         releaseHost()
         return super.onUnbind(intent)
     }
@@ -47,6 +91,7 @@ class QuickAccessService : AccessibilityService() {
     override fun onDestroy() {
         Log.d(TAG, "a11y destroyed")
         ActionExecutor.a11y = null
+        unregisterScreenReceiver()
         releaseHost()
         super.onDestroy()
     }
@@ -58,7 +103,103 @@ class QuickAccessService : AccessibilityService() {
         host = null
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    /* ---------- 螢幕鎖定／關閉時自動隱藏 ---------- */
+
+    private fun registerScreenReceiver() {
+        if (receiverRegistered) return
+        val f = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        try {
+            ContextCompat.registerReceiver(this, screenReceiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
+            receiverRegistered = true
+        } catch (t: Throwable) {
+            Log.e(TAG, "registerReceiver failed", t)
+        }
+    }
+
+    private fun unregisterScreenReceiver() {
+        if (!receiverRegistered) return
+        receiverRegistered = false
+        try {
+            unregisterReceiver(screenReceiver)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun refreshLockState() {
+        val km = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        val locked = !pm.isInteractive || km.isKeyguardLocked
+        val hide = locked && Prefs.hideOnLock(this)
+        Log.d(TAG, "lockState interactive=${pm.isInteractive} keyguard=${km.isKeyguardLocked} hide=$hide")
+        host?.setLockedHidden(hide)
+    }
+
+    /* ---------- 前景 App 追蹤與鍵盤讓位 ---------- */
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null) return
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                updateForeground(event.packageName?.toString(), event.className?.toString() ?: "")
+                if (imeVisible) updateIme()
+            }
+            AccessibilityEvent.TYPE_WINDOWS_CHANGED -> updateIme()
+        }
+    }
+
+    private fun updateForeground(pkg: String?, cls: String) {
+        if (pkg.isNullOrEmpty()) return
+        if (pkg == "com.android.systemui") return
+        val imePkg = Settings.Secure.getString(
+            contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD
+        )?.substringBefore('/')
+        if (pkg == imePkg) return
+        if (pkg == packageName) {
+            // 快捷面板、徑向選單等功能表視窗也會送出自己的視窗事件；
+            // 只有設定頁在前景時才把自己當成前景 App。
+            val main = AppState.mainVisible || cls.contains("MainActivity")
+            if (!main) {
+                Log.d(TAG, "ignore own overlay event cls=$cls")
+                return
+            }
+        }
+        host?.onForegroundPackage(pkg)
+    }
+
+    private fun updateIme() {
+        var imeTopFound = 0
+        var visible = false
+        try {
+            val r = Rect()
+            for (w in windows) {
+                if (w.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue
+                w.getBoundsInScreen(r)
+                if (r.width() > 0 && r.height() > 0) {
+                    visible = true
+                    imeTopFound = r.top
+                    break
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "windows failed", t)
+        }
+        val top = imeTopFound
+        if (visible != imeVisible || (visible && top != imeTop)) {
+            imeVisible = visible
+            imeTop = top
+            Log.d(TAG, "ime changed visible=$visible top=$top")
+            host?.onImeChanged(visible, top)
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        host?.onConfigurationChanged()
+    }
 
     override fun onInterrupt() {}
 
@@ -115,11 +256,9 @@ class QuickAccessService : AccessibilityService() {
 
     fun captureScreenshot() {
         if (Build.VERSION.SDK_INT < 30) {
-            PadHostHolder.current?.toast("截圖需要 Android 11 以上")
-            return
-        }
-        if (Build.VERSION.SDK_INT < 29) {
-            PadHostHolder.current?.toast("儲存截圖需要 Android 10 以上")
+            PadHostHolder.current?.toast(
+                tr(this, "截圖需要 Android 11 以上", "Screenshot needs Android 11+", "截图需要 Android 11 以上")
+            )
             return
         }
         doCapture()
