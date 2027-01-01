@@ -70,6 +70,8 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        // 停止服務時一併移除前景通知，避免通知列留下孤兒通知
+        stopForeground(STOP_FOREGROUND_REMOVE)
         if (host != null && PadHostHolder.current === host) {
             PadHostHolder.current = null
         }

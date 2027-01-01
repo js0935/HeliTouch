@@ -48,13 +48,13 @@ class PadHost(
 
     /** 下滑彈出的一整排快捷按鈕 */
     private val panelItems = listOf(
-        QuickPanelView.Item("Wi-Fi", PadAction.WIFI_PANEL),
-        QuickPanelView.Item("藍牙", PadAction.BT_PANEL),
-        QuickPanelView.Item("靜音", PadAction.MUTE_TOGGLE),
-        QuickPanelView.Item("音量+", PadAction.VOL_UP),
-        QuickPanelView.Item("長亮", PadAction.SCREEN_AWAKE),
-        QuickPanelView.Item("截圖", PadAction.SCREENSHOT),
-        QuickPanelView.Item("設定", PadAction.OPEN_SETTINGS)
+        QuickPanelView.Item(QuickPanelView.Icon.WIFI, PadAction.WIFI_PANEL),
+        QuickPanelView.Item(QuickPanelView.Icon.BLUETOOTH, PadAction.BT_PANEL),
+        QuickPanelView.Item(QuickPanelView.Icon.MUTE, PadAction.MUTE_TOGGLE),
+        QuickPanelView.Item(QuickPanelView.Icon.VOLUME_UP, PadAction.VOL_UP),
+        QuickPanelView.Item(QuickPanelView.Icon.KEEP_ON, PadAction.SCREEN_AWAKE),
+        QuickPanelView.Item(QuickPanelView.Icon.SCREENSHOT, PadAction.SCREENSHOT),
+        QuickPanelView.Item(QuickPanelView.Icon.SETTINGS, PadAction.OPEN_SETTINGS)
     )
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->

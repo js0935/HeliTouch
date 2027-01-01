@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
 import android.view.HapticFeedbackConstants
@@ -42,10 +41,6 @@ class PadView(
     }
 
     private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#CC202124") }
-    private val fg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-        style = Paint.Style.FILL
-    }
 
     init {
         isClickable = true
@@ -60,30 +55,11 @@ class PadView(
         if (collapsed) {
             bg.alpha = 140
             c.drawCircle(cx, cy, r, bg)
-            fg.alpha = 200
-            c.drawCircle(cx, cy, r * 0.30f, fg)
             bg.alpha = 255
-            fg.alpha = 255
             return
         }
 
         c.drawCircle(cx, cy, r, bg)
-        c.drawCircle(cx, cy, r * 0.16f, fg) // 中心點
-
-        val a = r * 0.26f
-        val o = r * 0.62f
-        fun tri(px: Float, py: Float, dx: Float, dy: Float) {
-            val p = Path()
-            p.moveTo(px + dx * a, py + dy * a)
-            p.lineTo(px - dy * a * 0.9f - dx * a * 0.5f, py + dx * a * 0.9f - dy * a * 0.5f)
-            p.lineTo(px + dy * a * 0.9f - dx * a * 0.5f, py - dx * a * 0.9f - dy * a * 0.5f)
-            p.close()
-            c.drawPath(p, fg)
-        }
-        tri(cx, cy - o, 0f, -1f) // 上＝收起
-        tri(cx, cy + o, 0f, 1f)  // 下＝系統控制
-        tri(cx - o, cy, -1f, 0f) // 左＝首頁
-        tri(cx + o, cy, 1f, 0f)  // 右＝選擇鍵
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
