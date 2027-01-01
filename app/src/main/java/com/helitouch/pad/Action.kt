@@ -21,6 +21,7 @@ enum class PadAction(val label: String) {
     LOCK_SCREEN("鎖屏"),
     SCREENSHOT("截圖"),
     SCREEN_AWAKE("螢幕長亮"),
+    QUICK_PANEL("快捷面板"),
     BT_PANEL("藍牙面板"),
     WIFI_PANEL("Wi-Fi 面板"),
     MUTE_TOGGLE("靜音切換"),
@@ -65,6 +66,7 @@ object ActionExecutor {
             }
             PadAction.SCREENSHOT -> svc?.captureScreenshot()
             PadAction.SCREEN_AWAKE -> host?.toggleKeepScreenOn()
+            PadAction.QUICK_PANEL -> host?.showQuickPanel()
             PadAction.HIDE_PAD -> host?.collapse()
             PadAction.BT_PANEL -> Panels.bluetooth(ctx)
             PadAction.WIFI_PANEL -> Panels.wifi(ctx)

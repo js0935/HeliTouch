@@ -19,13 +19,13 @@ object Prefs {
     fun get(ctx: Context): SharedPreferences =
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    /** 預設映射：點擊＝返回、右＝選擇鍵、上＝收起、左＝首頁、下＝螢幕長亮 */
+    /** 預設映射：點擊＝返回、右＝選擇鍵、上＝收起、左＝首頁、下＝快捷面板 */
     fun defaultFor(d: Direction): PadAction = when (d) {
         Direction.CENTER -> PadAction.BACK
         Direction.RIGHT -> PadAction.SELECT
         Direction.UP -> PadAction.HIDE_PAD
         Direction.LEFT -> PadAction.HOME
-        Direction.DOWN -> PadAction.SCREEN_AWAKE
+        Direction.DOWN -> PadAction.QUICK_PANEL
     }
 
     fun action(ctx: Context, d: Direction): PadAction {

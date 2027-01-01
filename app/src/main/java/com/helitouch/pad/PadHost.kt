@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
@@ -39,6 +41,21 @@ class PadHost(
     private var keepOn = false
     private var collapsed = false
     private var attached = false
+
+    private var panel: QuickPanelView? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val hidePanelRunnable = Runnable { hideQuickPanel() }
+
+    /** 下滑彈出的一整排快捷按鈕 */
+    private val panelItems = listOf(
+        QuickPanelView.Item("Wi-Fi", PadAction.WIFI_PANEL),
+        QuickPanelView.Item("藍牙", PadAction.BT_PANEL),
+        QuickPanelView.Item("靜音", PadAction.MUTE_TOGGLE),
+        QuickPanelView.Item("音量+", PadAction.VOL_UP),
+        QuickPanelView.Item("長亮", PadAction.SCREEN_AWAKE),
+        QuickPanelView.Item("截圖", PadAction.SCREENSHOT),
+        QuickPanelView.Item("設定", PadAction.OPEN_SETTINGS)
+    )
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
@@ -92,6 +109,7 @@ class PadHost(
     fun detach() {
         if (!attached) return
         attached = false
+        hideQuickPanel()
         prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         try {
             wm.removeView(pad)
@@ -156,6 +174,7 @@ class PadHost(
 
     fun collapse() {
         if (collapsed) return
+        hideQuickPanel()
         collapsed = true
         pad.collapsed = true
         lp.width = dp(30)
@@ -228,6 +247,57 @@ class PadHost(
         }
         wm.updateViewLayout(pad, lp)
         toast(if (keepOn) "螢幕長亮：開" else "螢幕長亮：關")
+    }
+
+    /* ---------- 下滑快捷面板 ---------- */
+
+    fun showQuickPanel() {
+        if (panel != null) {
+            hideQuickPanel()
+            return
+        }
+        if (!attached) return
+
+        val v = QuickPanelView(
+            ctx = ctx,
+            items = panelItems,
+            onPick = { item ->
+                hideQuickPanel()
+                ActionExecutor.perform(ctx, item.action)
+            },
+            onDismiss = { hideQuickPanel() }
+        )
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            windowType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = dp(96)
+        }
+        try {
+            wm.addView(v, lp)
+            panel = v
+            handler.postDelayed(hidePanelRunnable, 6000)
+            Log.d(tag, "quick panel shown")
+        } catch (e: Throwable) {
+            Log.e(tag, "panel addView failed", e)
+        }
+    }
+
+    fun hideQuickPanel() {
+        handler.removeCallbacks(hidePanelRunnable)
+        val v = panel ?: return
+        panel = null
+        try {
+            wm.removeView(v)
+        } catch (e: Throwable) {
+            Log.w(tag, "panel removeView", e)
+        }
     }
 
     fun toast(msg: String) {

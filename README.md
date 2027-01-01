@@ -19,7 +19,7 @@ Android 螢幕懸浮五向按鈕：一顆小圓球浮在所有 App 之上，**�
 | 向右滑 | **選擇鍵** | 模擬 DPAD 中鍵／OK：點擊目前焦點元件 |
 | 向上滑 | **收起懸浮鈕** | 縮成邊緣小點，點一下還原 |
 | 向左滑 | **首頁** | 全域 Home |
-| 向下滑 | **螢幕長亮** | 切換 `FLAG_KEEP_SCREEN_ON` |
+| 向下滑 | **快捷面板** | 彈出一整排按鈕：Wi‑Fi／藍牙／靜音／音量+／長亮／截圖／設定 |
 | 長按 | 開啟設定頁 | 任何時候長按球都可以回到設定 |
 
 五個方向都可以在設定頁自由改綁下列任一動作。
@@ -29,7 +29,7 @@ Android 螢幕懸浮五向按鈕：一顆小圓球浮在所有 App 之上，**�
 | 分類 | 動作 |
 |---|---|
 | 全域 | 返回、首頁、最近任務、選擇鍵、通知欄、快捷設定、鎖屏、截圖 |
-| 懸浮球 | 收起懸浮鈕、螢幕長亮 |
+| 懸浮球 | 收起懸浮鈕、螢幕長亮、快捷面板 |
 | 系統 | 音量 +／−、靜音切換、亮度 +／− |
 | 面板 | 藍牙、Wi-Fi、系統設定 |
 
@@ -51,6 +51,10 @@ Android 螢幕懸浮五向按鈕：一顆小圓球浮在所有 App 之上，**�
 | 五向動作設定 | 收起狀態 |
 |---|---|
 | ![五向](docs/screenshots/03_settings_directions.png) | ![收起](docs/screenshots/04_collapsed.png) |
+
+| 下滑快捷面板 |
+|---|
+| ![快捷面板](docs/screenshots/05_quick_panel.png) |
 
 ---
 
@@ -96,6 +100,7 @@ app/src/main/java/com/helitouch/pad/
 ├─ Action.kt               Direction / PadAction / ActionExecutor
 ├─ Prefs.kt                五向映射與外觀設定的 SharedPreferences 存取
 ├─ PadView.kt              自繪懸浮球（五向判定、收起小點、長按）
+├─ QuickPanelView.kt       下滑彈出的一整排快捷按鈕
 ├─ PadHost.kt              懸浮球視窗宿主（加視窗／拖曳／長亮／大小／透明度）
 ├─ QuickAccessService.kt   無障礙服務：全域動作、performSelect、截圖
 ├─ OverlayService.kt       前景服務（保活＋無障礙關閉時的備援）
