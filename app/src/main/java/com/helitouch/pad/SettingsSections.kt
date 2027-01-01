@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** 圓圈顏色預設色票 */
@@ -621,5 +624,206 @@ fun BackupSection(ctx: Context, t: Int, refresh: () -> Unit) {
         OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
             Text(tr(ctx, "匯入還原", "Import / restore", "导入还原"))
         }
+    }
+}
+
+@Composable
+fun UpdateSection(ctx: Context, t: Int, refresh: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val mainHandler = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+    val current = remember(t) { Updater.currentVersion(ctx) }
+    var checking by remember { mutableStateOf(false) }
+    var info by remember { mutableStateOf<Updater.ReleaseInfo?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(-1) }
+    var file by remember { mutableStateOf<java.io.File?>(null) }
+    val canInstall = Updater.canInstall(ctx)
+
+    fun startDownload(rel: Updater.ReleaseInfo) {
+        val url = rel.apkUrl ?: return
+        downloading = true
+        progress = 0
+        error = null
+        scope.launch {
+            try {
+                val f = Updater.download(ctx, url) { p -> mainHandler.post { progress = p } }
+                file = f
+                downloading = false
+                if (Updater.canInstall(ctx)) {
+                    Updater.install(ctx, f)
+                } else {
+                    error = tr(
+                        ctx,
+                        "下載完成，請允許「安裝未知應用程式」後按「安裝更新」",
+                        "Downloaded. Allow installing unknown apps, then tap Install update",
+                        "下载完成，请允许“安装未知应用”后按“安装更新”"
+                    )
+                }
+            } catch (e: Throwable) {
+                downloading = false
+                error = tr(
+                    ctx,
+                    "下載失敗：${e.message}",
+                    "Download failed: ${e.message}",
+                    "下载失败：${e.message}"
+                )
+            }
+        }
+    }
+
+    fun check() {
+        checking = true
+        error = null
+        info = null
+        file = null
+        progress = -1
+        scope.launch {
+            try {
+                info = Updater.fetchLatest()
+            } catch (e: Throwable) {
+                error = tr(
+                    ctx,
+                    "檢查失敗：${e.message}",
+                    "Check failed: ${e.message}",
+                    "检查失败：${e.message}"
+                )
+            } finally {
+                checking = false
+            }
+        }
+    }
+
+    SectionTitle(tr(ctx, "檢查更新", "Check for updates", "检查更新"))
+    Text(
+        tr(ctx, "目前版本 v$current", "Current version v$current", "当前版本 v$current"),
+        style = MaterialTheme.typography.bodyMedium
+    )
+    Spacer(Modifier.height(6.dp))
+    Button(onClick = { check() }, enabled = !checking && !downloading) {
+        Text(
+            if (checking) tr(ctx, "檢查中…", "Checking…", "检查中…")
+            else tr(ctx, "檢查更新", "Check for updates", "检查更新")
+        )
+    }
+
+    val rel = info
+    if (rel != null) {
+        val newer = Updater.isNewer(rel.version, current)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(
+                ctx,
+                "最新版本 v${rel.version}",
+                "Latest version v${rel.version}",
+                "最新版本 v${rel.version}"
+            ),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        if (!newer) {
+            Text(
+                tr(ctx, "已是最新版本", "You're on the latest version", "已是最新版本"),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        } else {
+            Text(
+                tr(
+                    ctx,
+                    "有新版本 v${rel.version} 可更新",
+                    "New version v${rel.version} is available",
+                    "有新版本 v${rel.version} 可更新"
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            if (rel.notes.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    rel.notes.take(1500),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            when {
+                downloading -> {
+                    Text(
+                        if (progress >= 0) tr(ctx, "下載中 $progress%", "Downloading $progress%", "下载中 $progress%")
+                        else tr(ctx, "下載中…", "Downloading…", "下载中…"),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (progress >= 0) {
+                        Spacer(Modifier.height(4.dp))
+                        LinearProgressIndicator(
+                            progress = { progress / 100f },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+                file != null -> {
+                    Button(onClick = {
+                        val f = file
+                        if (f != null) {
+                            if (Updater.canInstall(ctx)) Updater.install(ctx, f)
+                            else Updater.openInstallPermissionSettings(ctx)
+                        }
+                    }) {
+                        Text(tr(ctx, "安裝更新", "Install update", "安装更新"))
+                    }
+                }
+                rel.apkUrl == null -> {
+                    Text(
+                        tr(
+                            ctx,
+                            "此版本沒有附 APK，請到 Release 頁面下載",
+                            "No APK attached to this release — open the release page",
+                            "此版本没有附 APK，请到 Release 页面下载"
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                else -> {
+                    Button(onClick = {
+                        if (!Updater.canInstall(ctx)) {
+                            Updater.openInstallPermissionSettings(ctx)
+                        } else {
+                            startDownload(rel)
+                        }
+                    }) {
+                        Text(tr(ctx, "下載並安裝", "Download & install", "下载并安装"))
+                    }
+                }
+            }
+            if (!canInstall) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    tr(
+                        ctx,
+                        "需要允許 HeliTouch「安裝未知應用程式」才能安裝更新。",
+                        "Allow HeliTouch to install unknown apps to install the update.",
+                        "需要允许 HeliTouch“安装未知应用”才能安装更新。"
+                    ),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(onClick = { Updater.openInstallPermissionSettings(ctx) }) {
+                    Text(tr(ctx, "開啟安裝權限", "Open install permission", "打开安装权限"))
+                }
+            }
+        }
+        if (rel.htmlUrl.isNotBlank()) {
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = { Updater.openReleasePage(ctx, rel.htmlUrl) }) {
+                Text(tr(ctx, "開啟 Release 頁面", "Open release page", "打开 Release 页面"))
+            }
+        }
+    }
+    if (error != null) {
+        Spacer(Modifier.height(4.dp))
+        Text(
+            error ?: "",
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall
+        )
     }
 }

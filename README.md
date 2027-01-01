@@ -11,6 +11,7 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 - **App 情境規則**：可為個別 App 覆寫任一種觸發動作；也可在指定 App 中自動隱藏懸浮球
 - **體驗細節**：鍵盤彈出自動上移、鎖屏隱藏、直向／橫向分開記憶位置、靠邊吸附、安全區避讓、觸覺回饋（關／標準／強）
 - **介面**：主題（跟隨系統／淺色／深色）、語言（繁體中文／English／简体中文）、JSON 備份與還原
+- **檢查更新**：設定頁直接向 GitHub Releases 查詢最新版本，一鍵下載並安裝新 APK
 
 - 語言：Kotlin
 - minSdk 26 / targetSdk 35
@@ -109,9 +110,20 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 - 停止後儲存到 `Movies/HeliTouch/`（MediaStore，Android 10+）；失敗時留在 App 專屬資料夾
 - 注意：錄影會連懸浮球與選單一起錄進去
 
+### 檢查更新
+
+- 設定頁「檢查更新」按鈕會向 GitHub Releases API（`repos/js0935/HeliTouch/releases/latest`）查詢最新版本
+- 顯示目前版本、最新版本與 Release 說明，以語意版本比對是否更新
+- 有新版本時按「下載並安裝」：
+  - 下載最新 APK 到 App 專屬 Download 資料夾並顯示進度
+  - 透過 FileProvider 交給系統安裝畫面（Android 8+ 需允許 HeliTouch「安裝未知應用程式」，會自動引導到設定頁）
+  - 覆蓋安裝即可保留所有設定
+- 也可直接開啟 GitHub Release 頁面手動下載
+
 ### 設定頁
 
 - 七項即時診斷（懸浮窗權限、無障礙設定值、無障礙連線、懸浮球服務、通知權限、修改系統設定、勿擾模式存取權），全部以目前語言顯示
+- 檢查更新（目前版本／最新版本／下載進度／安裝）
 - 一鍵前往各權限頁面、啟動／停止前景服務、重置位置
 - 外觀與語言、7 種觸發（各附「測」）、開啟 App 的目標 App 選擇器
 - 快捷面板與徑向選單清單編輯器（新增／排序／刪除，達上限提示）
@@ -173,6 +185,8 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 | 修改系統設定 | 亮度 ±、自動旋轉、自動亮度 | 只在使用這些動作時需要 |
 | 螢幕錄影同意 | 每次開始錄影時由系統詢問 | 錄影時必要 |
 | 手電筒 | `CameraManager.setTorchMode` | 免權限 |
+| 網際網路（INTERNET） | 檢查更新、下載新版本 APK | 使用「檢查更新」時需要 |
+| 安裝未知應用程式（REQUEST_INSTALL_PACKAGES） | 下載後啟動系統安裝畫面 | 更新時由系統詢問 |
 
 > **重點**：無障礙服務開著的時候，懸浮球是用 `TYPE_ACCESSIBILITY_OVERLAY` 掛上去的，**不需要**「顯示在其他應用程式上層」權限。只有無障礙沒開時才會退回 `TYPE_APPLICATION_OVERLAY`。
 
@@ -235,6 +249,7 @@ app/src/main/java/com/helitouch/pad/
 ├─ SystemControls.kt       靜音／音量／亮度／手電筒／媒體鍵／自動旋轉／自動亮度
 ├─ Panels.kt               藍牙 / Wi-Fi 面板
 ├─ Diagnostics.kt          七項即時診斷
+├─ Updater.kt              GitHub Releases 檢查更新、下載 APK、FileProvider 安裝
 ├─ MainActivity.kt         Compose 設定頁
 ├─ SettingsSections.kt     設定頁各區塊（外觀、觸發、面板、徑向、自動化、規則、備份）
 ├─ SettingsComponents.kt   共用元件（下拉選單、開關、清單編輯器）
@@ -296,7 +311,7 @@ powershell -ExecutionPolicy Bypass -File tools\verify_on_emulator.ps1
 
 ## 版本紀錄
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.5.1**。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.6.0**。
 
 ---
 

@@ -14,8 +14,8 @@ android {
         applicationId = "com.helitouch.pad"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.5.1"
+        versionCode = 4
+        versionName = "0.6.0"
     }
 
     val keystoreProps = Properties().apply {

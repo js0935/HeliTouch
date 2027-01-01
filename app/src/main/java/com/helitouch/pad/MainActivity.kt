@@ -198,6 +198,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            item { UpdateSection(ctx, t, refresh) }
             item { AppearanceSection(ctx, t, refresh) }
             item { ActionsSection(ctx, t, refresh) }
             item { PanelSection(ctx, t, refresh) }
