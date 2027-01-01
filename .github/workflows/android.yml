@@ -18,12 +18,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # GitHub 的 ubuntu runner 已預裝 Android SDK（ANDROID_HOME）；缺的 platform 由 AGP 自動下載
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
