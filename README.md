@@ -172,6 +172,10 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 |---|---|
 | ![鍵盤讓位](docs/screenshots/11_ime_avoid.png) | ![English](docs/screenshots/12_settings_english.png) |
 
+| 檢查更新：GitHub Releases 一鍵下載安裝 |
+|---|
+| ![檢查更新](docs/screenshots/14_update.png) |
+
 ---
 
 ## 系統需求與權限
