@@ -98,6 +98,7 @@ object SystemControls {
                 Log.w(TAG, "camera enumerate failed", t); null
             }
             if (cm == null || id == null) {
+                ErrorReporter.record(app, "flashlight", "device has no flash unit")
                 say(app, tr(app, "此裝置沒有閃光燈", "No flashlight on this device", "此设备没有闪光灯"))
                 return
             }
@@ -111,6 +112,7 @@ object SystemControls {
                     torchOn = false
                     if (torchPending) {
                         torchPending = false
+                        ErrorReporter.record(app, "flashlight", "torch mode unavailable (camera in use or unsupported)")
                         say(app, tr(app, "手電筒目前不可用", "Flashlight unavailable", "手电筒当前不可用"))
                     }
                 }
@@ -156,6 +158,7 @@ object SystemControls {
             else tr(ctx, "手電筒：關", "Flashlight: OFF", "手电筒：关"))
         } catch (t: Throwable) {
             Log.e(TAG, "FLASHLIGHT failed", t)
+            ErrorReporter.record(ctx, "flashlight", "setTorchMode failed: ${t.javaClass.simpleName}: ${t.message}")
             say(ctx, tr(ctx, "手電筒切換失敗", "Flashlight failed", "手电筒切换失败"))
         }
     }

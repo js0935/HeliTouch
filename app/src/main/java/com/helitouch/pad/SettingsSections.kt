@@ -1035,3 +1035,157 @@ fun UpdateSection(ctx: Context, t: Int, refresh: () -> Unit) {
         }
     }
 }
+
+@Composable
+fun ReportSection(ctx: Context, t: Int, refresh: () -> Unit) {
+    var crash by remember(t) { mutableStateOf(ErrorReporter.readCrash(ctx)) }
+    var lastError by remember(t) { mutableStateOf(ErrorReporter.lastError(ctx)) }
+
+    SectionCard(
+        title = tr(ctx, "問題回報", "Problem report", "问题回报"),
+        subtitle = tr(
+            ctx,
+            "遇到裝置不相容、功能異常或 App 閃退時，可一鍵帶入裝置資訊與錯誤內容到 GitHub 開 Issue",
+            "If a feature doesn't work on your device or the app crashes, open a GitHub issue with device info and error details in one tap",
+            "遇到设备不兼容、功能异常或应用闪退时，可一键带入设备信息与错误内容到 GitHub 开 Issue"
+        )
+    ) {
+        val crashText = crash
+        if (crashText != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(
+                        tr(ctx, "上次發生閃退", "Last crash", "上次发生闪退"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    val summary = crashText.lineSequence()
+                        .firstOrNull { it.contains("Exception") || it.contains("Error") }
+                        ?: crashText.lineSequence().firstOrNull().orEmpty()
+                    Text(
+                        summary.take(200),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = {
+                                ErrorReporter.openIssue(
+                                    ctx,
+                                    ErrorReporter.issueTitle(ctx, "[Crash]"),
+                                    ErrorReporter.crashReportBody(crashText)
+                                )
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text(tr(ctx, "回報閃退到 GitHub", "Report crash", "回报闪退到 GitHub")) }
+                        TextButton(onClick = {
+                            ErrorReporter.clearCrash(ctx)
+                            crash = null
+                            refresh()
+                        }) { Text(tr(ctx, "清除", "Dismiss", "清除")) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        val err = lastError
+        if (err != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(
+                        tr(ctx, "最近錯誤", "Last error", "最近错误"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "${err.tag}：${err.message}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        err.time,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                ErrorReporter.openIssue(
+                                    ctx,
+                                    ErrorReporter.issueTitle(ctx, "[Error] ${err.tag}"),
+                                    ErrorReporter.errorReportBody(err, ctx)
+                                )
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text(tr(ctx, "回報此錯誤", "Report this error", "回报此错误")) }
+                        TextButton(onClick = {
+                            ErrorReporter.clearLastError(ctx)
+                            lastError = null
+                            refresh()
+                        }) { Text(tr(ctx, "清除", "Dismiss", "清除")) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilledTonalButton(
+                onClick = {
+                    ErrorReporter.openIssue(
+                        ctx,
+                        ErrorReporter.issueTitle(ctx, "[Bug]"),
+                        ErrorReporter.manualReportBody(ctx)
+                    )
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.weight(1f)
+            ) { Text(tr(ctx, "回報問題到 GitHub", "Report to GitHub", "回报问题到 GitHub")) }
+            OutlinedButton(
+                onClick = { ErrorReporter.openIssuesPage(ctx) },
+                shape = RoundedCornerShape(14.dp)
+            ) { Text("Issues") }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(
+                ctx,
+                "會開啟瀏覽器並預填 GitHub Issue（含裝置型號、Android 版本、App 版本與錯誤內容），送出前可再編輯；不會自動上傳任何資料。",
+                "Opens the browser with a pre-filled GitHub issue (device model, Android version, app version and error details). You can edit before submitting; nothing is uploaded automatically.",
+                "会打开浏览器并预填 GitHub Issue（含设备型号、Android 版本、应用版本与错误内容），提交前可再编辑；不会自动上传任何资料。"
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}

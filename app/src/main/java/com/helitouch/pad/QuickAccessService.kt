@@ -317,6 +317,7 @@ class QuickAccessService : AccessibilityService() {
 
                 override fun onFailure(errorCode: Int) {
                     Log.w(TAG, "screenshot failed: $errorCode")
+                    ErrorReporter.record(applicationContext, "screenshot", "takeScreenshot failed code=$errorCode")
                     PadHostHolder.current?.restoreAfterScreenshot(wasVisible)
                 }
             }

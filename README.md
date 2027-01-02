@@ -19,6 +19,7 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 - **介面**：主題（跟隨系統／淺色／深色）、語言（繁體中文／English／简体中文）、JSON 備份與還原
 - **檢查更新**：設定頁直接向 GitHub Releases 查詢最新版本，一鍵下載並安裝新 APK
 - **設定介面**：Material 3 卡片式設計、漸層標題與版本資訊、系統狀態一鍵修復、分段選擇器、自繪動作圖示與統一藍色系（含深色主題）
+- **問題回報**：閃退自動留下裝置資訊與堆疊，功能失敗（截圖／閃光燈／錄影／無障礙）留下最近錯誤，設定頁一鍵開啟預填的 GitHub Issue
 
 - 語言：Kotlin
 - minSdk 26 / targetSdk 35
@@ -127,6 +128,14 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
   - 透過 FileProvider 交給系統安裝畫面（Android 8+ 需允許 HeliTouch「安裝未知應用程式」，會自動引導到設定頁）
   - 覆蓋安裝即可保留所有設定
 - 也可直接開啟 GitHub Release 頁面手動下載
+
+### 問題回報
+
+- 遇到裝置不相容、功能異常或 App 閃退時，可在設定頁「問題回報」一鍵開啟 GitHub Issue
+- **閃退紀錄**：全域例外處理器會把時間、執行緒、裝置資訊與完整堆疊存到 App 內部檔案；下次開啟設定頁會顯示「上次發生閃退」，按「回報閃退到 GitHub」預填 Issue（含堆疊），按「清除」可移除
+- **最近錯誤**：截圖失敗、裝置無閃光燈、手電筒不可用、螢幕錄影啟動失敗、無障礙未連線等情況會自動記錄，可一鍵回報或清除
+- **一般回報**：「回報問題到 GitHub」會帶入 App 版本、裝置型號、Android 版本、ABI、語系、主題／語言與權限狀態，並提供重現步驟與預期／實際結果範本
+- 以瀏覽器開啟 `https://github.com/js0935/HeliTouch/issues/new` 並預填標題、內容與 `bug` 標籤；**不會自動上傳任何資料**，送出前可再編輯，App 內不存放任何 GitHub Token
 
 ### 設定頁
 
@@ -262,6 +271,7 @@ app/src/main/java/com/helitouch/pad/
 ├─ Panels.kt               藍牙 / Wi-Fi 面板
 ├─ Diagnostics.kt          七項即時診斷
 ├─ Updater.kt              GitHub Releases 檢查更新、下載 APK、FileProvider 安裝
+├─ ErrorReporter.kt        HeliTouchApp 全域閃退處理、錯誤紀錄、GitHub Issue 預填網址
 ├─ MainActivity.kt         Compose 設定頁
 ├─ SettingsSections.kt     設定頁各區塊（外觀、觸發、面板、徑向、自動化、規則、備份）
 ├─ SettingsComponents.kt   共用元件（下拉選單、開關、清單編輯器）
@@ -341,7 +351,7 @@ gh api "repos/js0935/HeliTouch/releases?per_page=100"
 
 ## 版本紀錄
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.7.2**。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.8.0**。
 
 ---
 

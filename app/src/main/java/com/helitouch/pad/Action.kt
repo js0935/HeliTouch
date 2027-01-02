@@ -152,6 +152,7 @@ object ActionExecutor {
         Log.d(TAG, "${a.name} -> $ok")
         if (!ok) {
             val c = svc ?: return
+            ErrorReporter.record(c, "action", "${a.name} failed: accessibility not connected")
             val msg = tr(c, "${a.label(c)}失敗：無障礙未連線", "${a.label(c)} failed: accessibility not connected", "${a.label(c)}失败：无障碍未连接")
             val h = host
             if (h != null) h.toast(msg) else Toast.makeText(c, msg, Toast.LENGTH_SHORT).show()

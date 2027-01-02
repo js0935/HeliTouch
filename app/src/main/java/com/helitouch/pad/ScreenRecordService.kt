@@ -130,6 +130,7 @@ class ScreenRecordService : Service() {
             say(tr(applicationContext, "開始螢幕錄影", "Screen recording started", "开始屏幕录制"))
         } catch (t: Throwable) {
             Log.e(TAG, "start recording failed", t)
+            ErrorReporter.record(applicationContext, "screen_record", "start failed: ${t.javaClass.simpleName}: ${t.message}")
             try { rec?.reset() } catch (_: Throwable) {}
             try { rec?.release() } catch (_: Throwable) {}
             recorder = null

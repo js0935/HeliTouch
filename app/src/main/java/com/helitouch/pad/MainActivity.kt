@@ -188,6 +188,16 @@ class MainActivity : ComponentActivity() {
         val name = intent?.getStringExtra("test_action")
             ?: intent?.data?.lastPathSegment
             ?: return
+        // 測試回報流程用（僅 debug build）
+        if (name == "TEST_CRASH") throw RuntimeException("HeliTouch test crash for issue reporter")
+        if (name == "TEST_ERROR") {
+            ErrorReporter.record(this, "test", "simulated incompatible device error")
+            return
+        }
+        if (name == "TEST_REPORT") {
+            ErrorReporter.openIssue(this, ErrorReporter.issueTitle(this, "[Bug]"), ErrorReporter.manualReportBody(this))
+            return
+        }
         val action = runCatching { PadAction.valueOf(name) }.getOrNull() ?: return
         android.util.Log.d("HeliTouch", "test_action=$action")
         ActionExecutor.perform(this, action)
@@ -223,6 +233,7 @@ class MainActivity : ComponentActivity() {
             item { HeroHeader(t, dark) }
             item { StatusCard(checks, refresh) }
             item { UpdateSection(ctx, t, refresh) }
+            item { ReportSection(ctx, t, refresh) }
             item { AppearanceSection(ctx, t, refresh) }
             item { ActionsSection(ctx, t, refresh) }
             item { PanelSection(ctx, t, refresh) }
