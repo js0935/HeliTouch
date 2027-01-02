@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# 禾秝軟體開發團隊 代碼:js0935
 """
 統計 GitHub Releases 各 APK 的下載次數，產生：
   docs/downloads.json          機器可讀的完整統計（README 徽章用）

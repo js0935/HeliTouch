@@ -1,3 +1,4 @@
+# 禾秝軟體開發團隊 代碼:js0935
 # HeliTouch emulator verification (new flow)
 #   A) a11y only  -> TYPE_ACCESSIBILITY_OVERLAY (no SYSTEM_ALERT_WINDOW needed)
 #   B) no a11y    -> OverlayService falls back to TYPE_APPLICATION_OVERLAY

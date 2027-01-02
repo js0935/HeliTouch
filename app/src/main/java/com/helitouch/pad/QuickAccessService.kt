@@ -1,4 +1,5 @@
-﻿package com.helitouch.pad
+// 禾秝軟體開發團隊 代碼:js0935
+package com.helitouch.pad
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription

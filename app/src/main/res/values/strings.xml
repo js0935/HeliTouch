@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 禾秝軟體開發團隊 代碼:js0935 -->
 <resources>
     <string name="app_name">HeliTouch</string>
     <string name="a11y_desc">HeliTouch 需要無障礙服務來執行返回、首頁、選擇等全域動作，以及讀取目前焦點以模擬選擇鍵。</string>

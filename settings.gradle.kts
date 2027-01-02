@@ -1,3 +1,4 @@
+// 禾秝軟體開發團隊 代碼:js0935
 pluginManagement {
     repositories {
         google()
