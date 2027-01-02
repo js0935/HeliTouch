@@ -340,7 +340,7 @@ gh api "repos/js0935/HeliTouch/releases?per_page=100"
 
 ## 版本紀錄
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.7.0**。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.7.1**。
 
 ---
 

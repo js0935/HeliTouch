@@ -42,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import kotlinx.coroutines.delay
 
 private val LightColors = lightColorScheme(
     primary = Color(0xFF1565C0),
@@ -199,7 +201,17 @@ class MainActivity : ComponentActivity() {
     private fun Screen(t: Int, dark: Boolean) {
         val ctx = this
         val refresh: () -> Unit = { tick++ }
-        val checks = remember(t) { Diagnostics.run(ctx) }
+        var checks by remember { mutableStateOf(Diagnostics.run(ctx)) }
+        // 設定頁在前景時每 1.5 秒重查狀態（無障礙連線、權限授權可能在使用者返回後才生效）
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(1500)
+                if (AppState.mainVisible) {
+                    val c = Diagnostics.run(ctx)
+                    if (c != checks) checks = c
+                }
+            }
+        }
 
         LazyColumn(
             modifier = Modifier
