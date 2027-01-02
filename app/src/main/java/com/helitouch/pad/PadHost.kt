@@ -686,6 +686,33 @@ class PadHost(
         }
     }
 
+    /* ---------- 截圖時隱藏所有懸浮介面 ---------- */
+
+    /** 截圖前呼叫：收起快捷面板與徑向選單，並暫時隱藏懸浮球；回傳原本是否可見（供還原） */
+    fun hideForScreenshot(): Boolean {
+        if (!attached) return false
+        hideQuickPanel()
+        hideRadialMenu()
+        val wasVisible = !occluded && pad.visibility == View.VISIBLE
+        if (wasVisible) {
+            pad.visibility = View.INVISIBLE
+            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            wm.updateViewLayout(pad, lp)
+        }
+        Log.d(tag, "hideForScreenshot wasVisible=$wasVisible")
+        return wasVisible
+    }
+
+    /** 截圖完成（成功或失敗）後呼叫：還原懸浮球顯示 */
+    fun restoreAfterScreenshot(wasVisible: Boolean) {
+        if (!attached || !wasVisible || occluded) return
+        pad.visibility = View.VISIBLE
+        lp.flags = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        clampToScreen()
+        wm.updateViewLayout(pad, lp)
+        Log.d(tag, "restoreAfterScreenshot")
+    }
+
     private fun performAction(a: PadAction) {
         Log.d(tag, "panel/radial action=$a pkg=$foregroundPackage")
         ActionExecutor.perform(ctx, a)

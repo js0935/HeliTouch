@@ -295,11 +295,14 @@ class QuickAccessService : AccessibilityService() {
             )
             return
         }
-        doCapture()
+        // 先收起快捷面板／徑向選單並隱藏懸浮球，等畫面更新後再截圖，避免把功能列錄進截圖
+        val host = PadHostHolder.current
+        val wasVisible = host?.hideForScreenshot() ?: false
+        mainHandler.postDelayed({ doCapture(wasVisible) }, 300L)
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun doCapture() {
+    private fun doCapture(wasVisible: Boolean) {
         takeScreenshot(
             Display.DEFAULT_DISPLAY,
             mainExecutor,
@@ -309,10 +312,12 @@ class QuickAccessService : AccessibilityService() {
                         ?.copy(Bitmap.Config.ARGB_8888, false)
                     result.hardwareBuffer.close()
                     if (bmp != null) saveBitmap(bmp)
+                    PadHostHolder.current?.restoreAfterScreenshot(wasVisible)
                 }
 
                 override fun onFailure(errorCode: Int) {
                     Log.w(TAG, "screenshot failed: $errorCode")
+                    PadHostHolder.current?.restoreAfterScreenshot(wasVisible)
                 }
             }
         )

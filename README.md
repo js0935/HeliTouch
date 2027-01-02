@@ -104,6 +104,7 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 | 錄影 | 螢幕錄影 |
 
 - 分割畫面、電源選單需要 Android 12+；鎖屏需要 Android 9+；截圖需要 Android 11+
+- 截圖前會先收起快捷面板／徑向選單並暫時隱藏懸浮球，等畫面更新後才擷取，截圖完成後自動還原懸浮球（截圖不含功能列與懸浮球）
 - 手電筒使用 `CameraManager.setTorchMode`，**不需要相機權限**，並會同步系統實際開關狀態
 - 媒體控制使用 `AudioManager.dispatchMediaKeyEvent`（播放／暫停、下一首、上一首）
 - 自動旋轉／自動亮度／亮度 ± 需要「修改系統設定」權限
@@ -340,7 +341,7 @@ gh api "repos/js0935/HeliTouch/releases?per_page=100"
 
 ## 版本紀錄
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.7.1**。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.7.2**。
 
 ---
 
