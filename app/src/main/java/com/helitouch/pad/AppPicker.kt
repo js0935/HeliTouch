@@ -29,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
@@ -89,27 +92,52 @@ fun AppPickerDialog(
 ) {
     var selected by remember { mutableStateOf(initialSelected) }
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 4.dp) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp
+        ) {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(10.dp))
                 if (apps.isEmpty()) {
-                    Text(emptyText, style = MaterialTheme.typography.bodySmall)
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            emptyText,
+                            Modifier.padding(14.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 LazyColumn(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 420.dp)
+                        .heightIn(max = 440.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     items(apps, key = { it.pkg }) { app ->
                         val checked = app.pkg in selected
-                        Row(
-                            Modifier
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                            modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
                                 .clickable {
                                     if (multi) {
                                         selected = if (checked) selected - app.pkg else selected + app.pkg
@@ -117,38 +145,59 @@ fun AppPickerDialog(
                                         onConfirm(setOf(app.pkg))
                                     }
                                 }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (multi) {
-                                Checkbox(checked = checked, onCheckedChange = null)
-                            }
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .padding(start = if (multi) 4.dp else 0.dp)
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(app.label, style = MaterialTheme.typography.bodyLarge)
-                                Text(
-                                    app.pkg,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (!multi) {
-                                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (multi) {
+                                    Checkbox(checked = checked, onCheckedChange = null)
+                                    Spacer(Modifier.height(0.dp))
+                                }
+                                Column(
+                                    Modifier
+                                        .weight(1f)
+                                        .padding(start = if (multi) 6.dp else 4.dp)
+                                ) {
+                                    Text(
+                                        app.label,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        app.pkg,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                if (!multi) {
+                                    Text(
+                                        "›",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) { Text(cancelText) }
                     if (multi) {
-                        Button(onClick = { onConfirm(selected) }) { Text("$confirmText (${selected.size})") }
+                        Spacer(Modifier.height(0.dp))
+                        Button(
+                            onClick = { onConfirm(selected) },
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("$confirmText (${selected.size})") }
                     }
                 }
             }

@@ -18,6 +18,7 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 - **體驗細節**：鍵盤彈出自動上移、鎖屏隱藏、直向／橫向分開記憶位置、靠邊吸附、安全區避讓、觸覺回饋（關／標準／強）
 - **介面**：主題（跟隨系統／淺色／深色）、語言（繁體中文／English／简体中文）、JSON 備份與還原
 - **檢查更新**：設定頁直接向 GitHub Releases 查詢最新版本，一鍵下載並安裝新 APK
+- **設定介面**：Material 3 卡片式設計、漸層標題與版本資訊、系統狀態一鍵修復、分段選擇器、自繪動作圖示與統一藍色系（含深色主題）
 
 - 語言：Kotlin
 - minSdk 26 / targetSdk 35
@@ -154,11 +155,11 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 
 ## 截圖
 
-| 主畫面：只有一個圓圈 | 設定頁：七項診斷＋外觀與語言 |
+| 主畫面：只有一個圓圈 | 設定頁：漸層標題＋系統狀態 |
 |---|---|
 | ![主畫面](docs/screenshots/01_home_pad.png) | ![設定頁](docs/screenshots/02_settings_top.png) |
 
-| 7 種觸發動作 | 圓圈顏色：色票＋HSV 滑桿 |
+| 7 種觸發動作 | 外觀與語言：主題／語言／顏色 |
 |---|---|
 | ![觸發動作](docs/screenshots/03_settings_directions.png) | ![顏色設定](docs/screenshots/06_color_settings.png) |
 
@@ -166,21 +167,21 @@ Android 螢幕懸浮五向按鈕：一顆半透明小圓圈浮在所有 App 之�
 |---|---|
 | ![收起](docs/screenshots/04_collapsed.png) | ![快捷面板](docs/screenshots/05_quick_panel.png) |
 
-| 徑向選單：拖向目標放開執行 | 快捷面板／徑向選單項目編輯器 |
+| 徑向選單：拖向目標放開執行 | 快捷面板設定：清單、時間、位置 |
 |---|---|
-| ![徑向選單](docs/screenshots/08_radial_menu.png) | ![清單編輯](docs/screenshots/09_settings_radial.png) |
+| ![徑向選單](docs/screenshots/08_radial_menu.png) | ![快捷面板設定](docs/screenshots/09_settings_panel.png) |
 
-| 自動化與手勢、App 情境規則 | 備份與還原 |
+| 徑向選單設定 | 自動化與手勢、App 情境規則、備份 |
 |---|---|
-| ![自動化](docs/screenshots/10_settings_automation.png) | ![App 規則與備份](docs/screenshots/13_settings_profiles.png) |
+| ![徑向選單設定](docs/screenshots/15_settings_radial.png) | ![自動化與備份](docs/screenshots/10_settings_automation.png) |
 
-| 鍵盤彈出時自動上移 | English 介面 |
+| App 情境規則、備份與還原、頁尾 | English 介面 |
 |---|---|
-| ![鍵盤讓位](docs/screenshots/11_ime_avoid.png) | ![English](docs/screenshots/12_settings_english.png) |
+| ![App 規則與備份](docs/screenshots/13_settings_profiles.png) | ![English](docs/screenshots/12_settings_english.png) |
 
-| 檢查更新：GitHub Releases 一鍵下載安裝 |
-|---|
-| ![檢查更新](docs/screenshots/14_update.png) |
+| 鍵盤彈出時自動上移 | 檢查更新：GitHub Releases 一鍵下載安裝 |
+|---|---|
+| ![鍵盤讓位](docs/screenshots/11_ime_avoid.png) | ![檢查更新](docs/screenshots/14_update.png) |
 
 ---
 
@@ -339,7 +340,7 @@ gh api "repos/js0935/HeliTouch/releases?per_page=100"
 
 ## 版本紀錄
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.6.1**。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：**v0.7.0**。
 
 ---
 
