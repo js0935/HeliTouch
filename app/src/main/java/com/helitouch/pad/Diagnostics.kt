@@ -10,7 +10,7 @@ import android.provider.Settings
 
 object Diagnostics {
 
-    data class Check(val name: String, val ok: Boolean, val detail: String)
+    data class Check(val id: String, val name: String, val ok: Boolean, val detail: String)
 
     fun run(ctx: Context): List<Check> {
         val t0 = android.os.SystemClock.uptimeMillis()
@@ -19,6 +19,7 @@ object Diagnostics {
         // 閘門 1：懸浮窗權限
         val overlayOk = Settings.canDrawOverlays(ctx)
         out += Check(
+            "overlay",
             tr(ctx, "懸浮窗權限", "Overlay permission", "悬浮窗权限"),
             overlayOk,
             tr(
@@ -36,6 +37,7 @@ object Diagnostics {
         ) ?: ""
         val inSettings = enabledStr.split(':').any { it.equals(want, true) }
         out += Check(
+            "a11y_setting",
             tr(ctx, "無障礙服務（設定值）", "Accessibility service (setting)", "无障碍服务（设置值）"),
             inSettings,
             tr(
@@ -49,6 +51,7 @@ object Diagnostics {
         // 閘門 3：無障礙「實例」是否真的連線（最關鍵）
         val live = ActionExecutor.a11y != null
         out += Check(
+            "a11y_conn",
             tr(ctx, "無障礙服務（連線）", "Accessibility service (connection)", "无障碍服务（连接）"),
             live,
             tr(
@@ -63,6 +66,7 @@ object Diagnostics {
         val svc = OverlayService.running
         val hasHost = svc || live
         out += Check(
+            "host",
             tr(ctx, "懸浮球服務", "Pad host service", "悬浮球服务"),
             hasHost,
             when {
@@ -80,6 +84,7 @@ object Diagnostics {
             true
         }
         out += Check(
+            "notif",
             tr(ctx, "通知權限", "Notification permission", "通知权限"),
             notif,
             tr(
@@ -93,6 +98,7 @@ object Diagnostics {
         // 閘門 6：修改系統設定（亮度／自動旋轉／自動亮度）
         val writeOk = Settings.System.canWrite(ctx)
         out += Check(
+            "write_settings",
             tr(ctx, "修改系統設定", "Modify system settings", "修改系统设置"),
             writeOk,
             tr(
@@ -107,6 +113,7 @@ object Diagnostics {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val dndOk = nm.isNotificationPolicyAccessGranted
         out += Check(
+            "dnd",
             tr(ctx, "勿擾模式存取權", "Do Not Disturb access", "勿扰模式访问权限"),
             dndOk,
             tr(

@@ -11,18 +11,27 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -66,6 +76,15 @@ private fun hapticsLabel(ctx: Context, v: Int): String = when (v) {
 }
 
 @Composable
+private fun SoftDivider() {
+    HorizontalDivider(
+        Modifier.padding(vertical = 2.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 fun AppearanceSection(ctx: Context, t: Int, refresh: () -> Unit) {
     var size by remember(t) { mutableStateOf(Prefs.sizeDp(ctx)) }
     var alpha by remember(t) { mutableStateOf(Prefs.alpha(ctx)) }
@@ -87,91 +106,101 @@ fun AppearanceSection(ctx: Context, t: Int, refresh: () -> Unit) {
         saveColor(AndroidColor.HSVToColor(floatArrayOf(((h % 360f) + 360f) % 360f, s, v)))
     }
 
-    SectionTitle(tr(ctx, "外觀與語言", "Appearance & language", "外观与语言"))
-
-    ChoiceDropdown(
-        text = tr(ctx, "主題：", "Theme: ", "主题：") + when (Prefs.theme(ctx)) {
-            "light" -> tr(ctx, "淺色", "Light", "浅色")
-            "dark" -> tr(ctx, "深色", "Dark", "深色")
-            else -> tr(ctx, "跟隨系統", "System", "跟随系统")
-        },
-        options = listOf(
-            "system" to tr(ctx, "跟隨系統", "System", "跟随系统"),
-            "light" to tr(ctx, "淺色", "Light", "浅色"),
-            "dark" to tr(ctx, "深色", "Dark", "深色")
-        ),
-        onSelect = { Prefs.setTheme(ctx, it); refresh() }
-    )
-    Spacer(Modifier.height(4.dp))
-    ChoiceDropdown(
-        text = tr(ctx, "語言：", "Language: ", "语言：") + when (Prefs.language(ctx)) {
-            "en" -> "English"
-            "zh-CN" -> "简体中文"
-            else -> "繁體中文"
-        },
-        options = listOf("zh-TW" to "繁體中文", "en" to "English", "zh-CN" to "简体中文"),
-        onSelect = { Prefs.setLanguage(ctx, it); refresh() }
-    )
-
-    Spacer(Modifier.height(8.dp))
-    Text(
-        tr(ctx, "球大小 ${size}dp", "Pad size ${size}dp", "球大小 ${size}dp"),
-        style = MaterialTheme.typography.bodyMedium
-    )
-    Slider(
-        value = size.toFloat(),
-        onValueChange = { v ->
-            size = v.toInt()
-            Prefs.setSizeDp(ctx, size)
-        },
-        valueRange = Prefs.MIN_SIZE.toFloat()..Prefs.MAX_SIZE.toFloat(),
-        modifier = Modifier.padding(horizontal = 32.dp)
-    )
-
-    Text(
-        tr(ctx, "透明度 ${"%.2f".format(alpha)}", "Opacity ${"%.2f".format(alpha)}", "透明度 ${"%.2f".format(alpha)}"),
-        style = MaterialTheme.typography.bodyMedium
-    )
-    Slider(
-        value = alpha,
-        onValueChange = { v ->
-            alpha = v
-            Prefs.setAlpha(ctx, v)
-        },
-        valueRange = Prefs.MIN_ALPHA..Prefs.MAX_ALPHA,
-        modifier = Modifier.padding(horizontal = 32.dp)
-    )
-
-    Spacer(Modifier.height(4.dp))
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    SectionCard(
+        title = tr(ctx, "外觀與語言", "Appearance & language", "外观与语言"),
+        subtitle = tr(
+            ctx,
+            "調整懸浮球的大小、透明度、顏色，以及主題與語言",
+            "Tune the pad size, opacity, color, theme and language",
+            "调整悬浮球的大小、透明度、颜色，以及主题与语言"
+        )
+    ) {
         Text(
-            tr(ctx, "圓圈顏色  #%06X".format(padColor and 0xFFFFFF), "Pad color  #%06X".format(padColor and 0xFFFFFF), "圆圈颜色  #%06X".format(padColor and 0xFFFFFF)),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
+            tr(ctx, "主題", "Theme", "主题"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Box(
-            Modifier
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(Color(padColor))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+        Spacer(Modifier.height(6.dp))
+        SegmentedControl(
+            options = listOf(
+                "system" to tr(ctx, "跟隨系統", "System", "跟随系统"),
+                "light" to tr(ctx, "淺色", "Light", "浅色"),
+                "dark" to tr(ctx, "深色", "Dark", "深色")
+            ),
+            selected = Prefs.theme(ctx),
+            onSelect = { Prefs.setTheme(ctx, it); refresh() }
         )
-    }
-    Spacer(Modifier.height(4.dp))
 
-    PAD_COLOR_PRESETS.indices.chunked(5).forEach { row ->
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            tr(ctx, "語言", "Language", "语言"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        SegmentedControl(
+            options = listOf("zh-TW" to "繁體中文", "en" to "English", "zh-CN" to "简体中文"),
+            selected = Prefs.language(ctx),
+            onSelect = { Prefs.setLanguage(ctx, it); refresh() }
+        )
+
+        Spacer(Modifier.height(14.dp))
+        ValueSlider(
+            label = tr(ctx, "球大小", "Pad size", "球大小"),
+            valueText = "$size dp",
+            value = size.toFloat(),
+            range = Prefs.MIN_SIZE.toFloat()..Prefs.MAX_SIZE.toFloat(),
+            onChange = { v ->
+                size = v.roundToInt()
+                Prefs.setSizeDp(ctx, size)
+            }
+        )
+        Spacer(Modifier.height(4.dp))
+        ValueSlider(
+            label = tr(ctx, "透明度", "Opacity", "透明度"),
+            valueText = "%.2f".format(alpha),
+            value = alpha,
+            range = Prefs.MIN_ALPHA..Prefs.MAX_ALPHA,
+            onChange = { v ->
+                alpha = v
+                Prefs.setAlpha(ctx, v)
+            }
+        )
+
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    tr(ctx, "圓圈顏色", "Pad color", "圆圈颜色"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    "#%06X".format(padColor and 0xFFFFFF),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(Color(padColor))
+                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            row.forEach { idx ->
-                val c = PAD_COLOR_PRESETS[idx]
+            PAD_COLOR_PRESETS.forEachIndexed { idx, c ->
                 val selected = (padColor and 0xFFFFFF) == (c and 0xFFFFFF)
                 Box(
                     Modifier
-                        .size(40.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
                         .border(
                             width = if (selected) 2.dp else 1.dp,
@@ -200,86 +229,138 @@ fun AppearanceSection(ctx: Context, t: Int, refresh: () -> Unit) {
                 )
             }
         }
-    }
 
-    Spacer(Modifier.height(4.dp))
-    Text(tr(ctx, "色相 ${hue.toInt()}°", "Hue ${hue.toInt()}°", "色相 ${hue.toInt()}°"), style = MaterialTheme.typography.bodySmall)
-    Slider(
-        value = hue,
-        onValueChange = { v -> hue = v; saveHsv(hue, sat, bri) },
-        valueRange = 0f..360f,
-        modifier = Modifier.padding(horizontal = 32.dp)
-    )
-    Text(tr(ctx, "飽和度 ${(sat * 100).toInt()}%", "Saturation ${(sat * 100).toInt()}%", "饱和度 ${(sat * 100).toInt()}%"), style = MaterialTheme.typography.bodySmall)
-    Slider(
-        value = sat,
-        onValueChange = { v -> sat = v; saveHsv(hue, sat, bri) },
-        valueRange = 0f..1f,
-        modifier = Modifier.padding(horizontal = 32.dp)
-    )
-    Text(tr(ctx, "亮度 ${(bri * 100).toInt()}%", "Brightness ${(bri * 100).toInt()}%", "亮度 ${(bri * 100).toInt()}%"), style = MaterialTheme.typography.bodySmall)
-    Slider(
-        value = bri,
-        onValueChange = { v -> bri = v; saveHsv(hue, sat, bri) },
-        valueRange = 0f..1f,
-        modifier = Modifier.padding(horizontal = 32.dp)
-    )
+        Spacer(Modifier.height(12.dp))
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                ValueSlider(
+                    label = tr(ctx, "色相", "Hue", "色相"),
+                    valueText = "${hue.toInt()}°",
+                    value = hue,
+                    range = 0f..360f,
+                    onChange = { v -> hue = v; saveHsv(hue, sat, bri) }
+                )
+                ValueSlider(
+                    label = tr(ctx, "飽和度", "Saturation", "饱和度"),
+                    valueText = "${(sat * 100).toInt()}%",
+                    value = sat,
+                    range = 0f..1f,
+                    onChange = { v -> sat = v; saveHsv(hue, sat, bri) }
+                )
+                ValueSlider(
+                    label = tr(ctx, "亮度", "Brightness", "亮度"),
+                    valueText = "${(bri * 100).toInt()}%",
+                    value = bri,
+                    range = 0f..1f,
+                    onChange = { v -> bri = v; saveHsv(hue, sat, bri) }
+                )
+            }
+        }
+    }
 }
 
 @Composable
 fun ActionsSection(ctx: Context, t: Int, refresh: () -> Unit) {
-    SectionTitle(tr(ctx, "觸發動作（7 種）", "Trigger actions (7)", "触发动作（7 种）"))
-
-    Trigger.values().forEach { trig ->
-        val cur = remember(t, trig) { Prefs.action(ctx, trig) }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(trig.label(ctx), Modifier.weight(1f))
-            ChoiceDropdown(
-                text = cur.label(ctx),
-                options = PadAction.values().map { it to it.label(ctx) },
-                onSelect = {
-                    Prefs.setAction(ctx, trig, it)
-                    refresh()
-                }
-            )
-            TextButton(onClick = { ActionExecutor.perform(ctx, cur) }) {
-                Text(tr(ctx, "測", "Test", "测"))
-            }
-        }
-    }
-
-    Text(
-        tr(
-            ctx,
-            "長按預設開啟此設定頁；雙擊預設為「無」（不延遲單擊返回）。把長按或雙擊改成「徑向選單」，或設為任一動作即可。雙擊啟用後，單擊會延遲約 0.3 秒以分辨雙擊。",
-            "Long press opens these settings by default; double tap defaults to None (so a single tap is never delayed). Assign Radial menu or any action to long press / double tap. When double tap is enabled, single taps wait ~0.3s to distinguish them.",
-            "长按默认打开此设置页；双击默认为“无”（不延迟单击返回）。把长按或双击改成“径向菜单”，或设为任一动作即可。双击启用后，单击会延迟约 0.3 秒以分辨双击。"
-        ),
-        style = MaterialTheme.typography.bodySmall
-    )
-
-    Spacer(Modifier.height(8.dp))
     val apps = rememberLaunchableApps(ctx)
     var showTarget by remember { mutableStateOf(false) }
     val targetPkg = remember(t) { Prefs.targetApp(ctx) }
     val targetName = remember(t, apps) {
         apps.firstOrNull { it.pkg == targetPkg }?.label ?: if (targetPkg.isEmpty()) "" else targetPkg
     }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            tr(ctx, "「開啟 App」動作的目標", "Target for the Open app action", "“打开应用”动作的目标"),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium
+
+    SectionCard(
+        title = tr(ctx, "手勢與動作", "Gestures & actions", "手势与动作"),
+        subtitle = tr(
+            ctx,
+            "7 種觸發都能改綁任一種動作，右側「測」可立即試用",
+            "All 7 triggers can be remapped to any action — tap Test to try it",
+            "7 种触发都能改绑任一种动作，右侧“测”可立即试用"
         )
-        OutlinedButton(onClick = { showTarget = true }) {
-            Text(targetName.ifEmpty { tr(ctx, "選擇 App", "Pick app", "选择应用") })
+    ) {
+        Trigger.values().forEachIndexed { idx, trig ->
+            if (idx > 0) SoftDivider()
+            val cur = remember(t, trig) { Prefs.action(ctx, trig) }
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ActionIcon(cur, MaterialTheme.colorScheme.primary, Modifier.size(20.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    trig.label(ctx),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                ChoiceDropdown(
+                    text = cur.label(ctx),
+                    options = PadAction.values().map { it to it.label(ctx) },
+                    onSelect = {
+                        Prefs.setAction(ctx, trig, it)
+                        refresh()
+                    },
+                    modifier = Modifier.widthIn(max = 150.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                OutlinedButton(
+                    onClick = { ActionExecutor.perform(ctx, cur) },
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Text(tr(ctx, "測", "Test", "测"), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        SoftDivider()
+        Spacer(Modifier.height(4.dp))
+        SettingRow(
+            title = tr(ctx, "「開啟 App」的目標", "Target for the Open app action", "“打开应用”动作的目标"),
+            subtitle = targetName.ifEmpty { tr(ctx, "尚未選擇 App", "No app selected", "尚未选择应用") }
+        ) {
+            OutlinedButton(
+                onClick = { showTarget = true },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text(tr(ctx, "選擇 App", "Pick app", "选择应用"))
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                tr(
+                    ctx,
+                    "長按預設開啟此設定頁；雙擊預設為「無」（不延遲單擊返回）。把長按或雙擊改成「徑向選單」，或設為任一動作即可。雙擊啟用後，單擊會延遲約 0.3 秒以分辨雙擊。",
+                    "Long press opens these settings by default; double tap defaults to None (so a single tap is never delayed). Assign Radial menu or any action to long press / double tap. When double tap is enabled, single taps wait ~0.3s to distinguish them.",
+                    "长按默认打开此设置页；双击默认为“无”（不延迟单击返回）。把长按或双击改成“径向菜单”，或设为任一动作即可。双击启用后，单击会延迟约 0.3 秒以分辨双击。"
+                ),
+                Modifier.padding(12.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
     }
+
     if (showTarget) {
         AppPickerDialog(
             title = tr(ctx, "選擇要開啟的 App", "Pick an app to open", "选择要打开的应用"),
@@ -305,126 +386,185 @@ fun PanelSection(ctx: Context, t: Int, refresh: () -> Unit) {
     var timeout by remember(t) { mutableStateOf(Prefs.panelTimeout(ctx)) }
     var pos by remember(t) { mutableStateOf(Prefs.panelPosition(ctx)) }
 
-    SectionTitle(tr(ctx, "快捷面板", "Quick panel", "快捷面板"))
-    Text(
-        tr(
+    SectionCard(
+        title = tr(ctx, "快捷面板", "Quick panel", "快捷面板"),
+        subtitle = tr(
             ctx,
-            "下滑懸浮球彈出的純圖示列；可自由排序、增減，最多 ${Prefs.MAX_PANEL_ITEMS} 項，所有動作都有對應圖示。",
-            "The icon-only row shown on swipe down; reorder, add or remove up to ${Prefs.MAX_PANEL_ITEMS} actions. Every action has its own icon.",
-            "下滑悬浮球弹出的纯图标列；可自由排序、增减，最多 ${Prefs.MAX_PANEL_ITEMS} 项，所有动作都有对应图标。"
-        ),
-        style = MaterialTheme.typography.bodySmall
-    )
-    Spacer(Modifier.height(4.dp))
-    ActionListEditor(ctx, items, Prefs.MAX_PANEL_ITEMS) {
-        items = it
-        Prefs.setPanelItems(ctx, it)
+            "下滑懸浮球彈出的純圖示列；可自由排序、增減，最多 ${Prefs.MAX_PANEL_ITEMS} 項",
+            "The icon-only row shown on swipe down; reorder, add or remove up to ${Prefs.MAX_PANEL_ITEMS} actions",
+            "下滑悬浮球弹出的纯图标列；可自由排序、增减，最多 ${Prefs.MAX_PANEL_ITEMS} 项"
+        )
+    ) {
+        ActionListEditor(ctx, items, Prefs.MAX_PANEL_ITEMS) {
+            items = it
+            Prefs.setPanelItems(ctx, it)
+        }
+
+        Spacer(Modifier.height(10.dp))
+        ValueSlider(
+            label = tr(ctx, "面板顯示時間", "Panel stays", "面板显示时间"),
+            valueText = "$timeout ${tr(ctx, "秒", "s", "秒")}",
+            value = timeout.toFloat(),
+            range = 2f..15f,
+            steps = 12,
+            onChange = { v ->
+                timeout = v.roundToInt().coerceIn(2, 15)
+                Prefs.setPanelTimeout(ctx, timeout)
+            }
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(ctx, "顯示位置", "Position", "显示位置"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        SegmentedControl(
+            options = listOf(
+                "bottom" to tr(ctx, "底部", "Bottom", "底部"),
+                "top" to tr(ctx, "頂部", "Top", "顶部")
+            ),
+            selected = pos,
+            onSelect = {
+                pos = it
+                Prefs.setPanelPosition(ctx, it)
+            }
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(
+                ctx,
+                "面板為純圖示列；長按圖示可顯示動作名稱，點面板外或逾時自動收起。",
+                "Icons only; long-press an icon to see its action name. Tap outside or wait for the timeout to dismiss.",
+                "面板为纯图标列；长按图标可显示动作名称，点面板外或超时自动收起。"
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
-
-    Spacer(Modifier.height(8.dp))
-    Text(
-        tr(ctx, "面板顯示 ${timeout} 秒", "Panel stays ${timeout}s", "面板显示 ${timeout} 秒"),
-        style = MaterialTheme.typography.bodyMedium
-    )
-    Slider(
-        value = timeout.toFloat(),
-        onValueChange = { v ->
-            timeout = v.roundToInt().coerceIn(2, 15)
-            Prefs.setPanelTimeout(ctx, timeout)
-        },
-        valueRange = 2f..15f,
-        steps = 12,
-        modifier = Modifier.padding(horizontal = 32.dp)
-    )
-
-    ChoiceDropdown(
-        text = tr(ctx, "顯示位置：", "Position: ", "显示位置：") + if (pos == "top") {
-            tr(ctx, "頂部", "Top", "顶部")
-        } else {
-            tr(ctx, "底部", "Bottom", "底部")
-        },
-        options = listOf("bottom" to tr(ctx, "底部", "Bottom", "底部"), "top" to tr(ctx, "頂部", "Top", "顶部")),
-        onSelect = { pos = it; Prefs.setPanelPosition(ctx, it) }
-    )
-    Spacer(Modifier.height(4.dp))
-    Text(
-        tr(ctx, "面板為純圖示列；長按圖示可顯示動作名稱。", "Icons only; long-press an icon to see its action name.", "面板为纯图标列；长按图标可显示动作名称。"),
-        style = MaterialTheme.typography.bodySmall
-    )
 }
 
 @Composable
 fun RadialSection(ctx: Context, t: Int, refresh: () -> Unit) {
     var items by remember(t) { mutableStateOf(Prefs.radialItems(ctx)) }
-    SectionTitle(tr(ctx, "徑向選單", "Radial menu", "径向菜单"))
-    Text(
-        tr(
+
+    SectionCard(
+        title = tr(ctx, "徑向選單", "Radial menu", "径向菜单"),
+        subtitle = tr(
             ctx,
-            "把任一觸發（建議長按或雙擊）設為「徑向選單」；按住圓圈後拖向環形圖示放開即執行，拖回中心放開取消。最多 ${Prefs.MAX_RADIAL_ITEMS} 項，中央會顯示目前選取的動作名稱。",
-            "Assign Radial menu to any trigger (long press or double tap recommended). Hold the pad, flick to a ring item and release to run it; release near the center to cancel. Up to ${Prefs.MAX_RADIAL_ITEMS} items; the selected action name appears in the center.",
-            "把任一触发（建议长按或双击）设为“径向菜单”；按住圆圈后拖向环形图标放开即执行，拖回中心放开取消。最多 ${Prefs.MAX_RADIAL_ITEMS} 项，中央会显示当前选中的动作名称。"
-        ),
-        style = MaterialTheme.typography.bodySmall
-    )
-    Spacer(Modifier.height(4.dp))
-    ActionListEditor(ctx, items, Prefs.MAX_RADIAL_ITEMS) {
-        items = it
-        Prefs.setRadialItems(ctx, it)
+            "把任一觸發（建議長按或雙擊）設為「徑向選單」；按住圓圈拖向環形圖示放開即執行，最多 ${Prefs.MAX_RADIAL_ITEMS} 項",
+            "Assign Radial menu to any trigger (long press or double tap recommended). Hold the pad, flick to a ring item and release; up to ${Prefs.MAX_RADIAL_ITEMS} items",
+            "把任一触发（建议长按或双击）设为“径向菜单”；按住圆圈拖向环形图标放开即执行，最多 ${Prefs.MAX_RADIAL_ITEMS} 项"
+        )
+    ) {
+        ActionListEditor(ctx, items, Prefs.MAX_RADIAL_ITEMS) {
+            items = it
+            Prefs.setRadialItems(ctx, it)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(
+                ctx,
+                "拖回中心附近放開可取消；選取時中央會顯示目前選取的動作名稱。",
+                "Release near the center to cancel; the selected action name appears in the center.",
+                "拖回中心附近放开可取消；选中时中央会显示当前选中的动作名称。"
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
 @Composable
 fun AutomationSection(ctx: Context, t: Int, refresh: () -> Unit) {
-    SectionTitle(tr(ctx, "自動化與手勢", "Automation & gestures", "自动化与手势"))
-
-    var keyboardAvoid by remember(t) { mutableStateOf(Prefs.keyboardAvoid(ctx)) }
-    SwitchRow(
-        tr(ctx, "鍵盤彈出時自動上移", "Move up when keyboard opens", "键盘弹出时自动上移"),
-        keyboardAvoid
-    ) { v -> keyboardAvoid = v; Prefs.setKeyboardAvoid(ctx, v) }
-
-    var hideLock by remember(t) { mutableStateOf(Prefs.hideOnLock(ctx)) }
-    SwitchRow(
-        tr(ctx, "鎖屏時隱藏懸浮球", "Hide on lock screen", "锁屏时隐藏悬浮球"),
-        hideLock
-    ) { v -> hideLock = v; Prefs.setHideOnLock(ctx, v) }
-
-    var snapEdge by remember(t) { mutableStateOf(Prefs.snapEdge(ctx)) }
-    SwitchRow(
-        tr(ctx, "拖曳後吸附左右邊緣", "Snap to left/right edge after drag", "拖动后吸附左右边缘"),
-        snapEdge
-    ) { v -> snapEdge = v; Prefs.setSnapEdge(ctx, v) }
-
-    var haptics by remember(t) { mutableStateOf(Prefs.haptics(ctx)) }
-    ChoiceDropdown(
-        text = tr(ctx, "觸覺回饋：", "Haptics: ", "触觉反馈：") + hapticsLabel(ctx, haptics),
-        options = listOf(0 to hapticsLabel(ctx, 0), 1 to hapticsLabel(ctx, 1), 2 to hapticsLabel(ctx, 2)),
-        onSelect = { haptics = it; Prefs.setHaptics(ctx, it) }
-    )
-
-    Spacer(Modifier.height(8.dp))
     val apps = rememberLaunchableApps(ctx)
+    var keyboardAvoid by remember(t) { mutableStateOf(Prefs.keyboardAvoid(ctx)) }
+    var hideLock by remember(t) { mutableStateOf(Prefs.hideOnLock(ctx)) }
+    var snapEdge by remember(t) { mutableStateOf(Prefs.snapEdge(ctx)) }
+    var haptics by remember(t) { mutableStateOf(Prefs.haptics(ctx)) }
     var hidden by remember(t) { mutableStateOf(Prefs.hiddenApps(ctx)) }
     var showHidden by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            tr(ctx, "在指定 App 中自動隱藏", "Auto-hide in selected apps", "在指定应用中自动隐藏"),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium
+
+    SectionCard(
+        title = tr(ctx, "自動化與手勢", "Automation & gestures", "自动化与手势"),
+        subtitle = tr(
+            ctx,
+            "讓懸浮球配合你的使用習慣自動調整",
+            "Let the pad adapt to how you use your phone",
+            "让悬浮球配合你的使用习惯自动调整"
         )
-        OutlinedButton(onClick = { showHidden = true }) {
+    ) {
+        SwitchRow(
+            title = tr(ctx, "鍵盤彈出時自動上移", "Move up when keyboard opens", "键盘弹出时自动上移"),
+            subtitle = tr(ctx, "偵測輸入法視窗，把懸浮球移到鍵盤上方", "Detect the IME window and move the pad above it", "检测输入法窗口，把悬浮球移到键盘上方"),
+            checked = keyboardAvoid
+        ) { v -> keyboardAvoid = v; Prefs.setKeyboardAvoid(ctx, v) }
+        SoftDivider()
+        SwitchRow(
+            title = tr(ctx, "鎖屏時隱藏懸浮球", "Hide on lock screen", "锁屏时隐藏悬浮球"),
+            subtitle = tr(ctx, "螢幕關閉或鎖屏時隱藏，解鎖後自動恢復", "Hide while the screen is off or locked, restore on unlock", "屏幕关闭或锁屏时隐藏，解锁后自动恢复"),
+            checked = hideLock
+        ) { v -> hideLock = v; Prefs.setHideOnLock(ctx, v) }
+        SoftDivider()
+        SwitchRow(
+            title = tr(ctx, "拖曳後吸附左右邊緣", "Snap to left/right edge after drag", "拖动后吸附左右边缘"),
+            subtitle = tr(ctx, "放開後自動吸附到最近的左右邊緣", "Snap to the nearest side after you let go", "放开后自动吸附到最近的左右边缘"),
+            checked = snapEdge
+        ) { v -> snapEdge = v; Prefs.setSnapEdge(ctx, v) }
+
+        SoftDivider()
+        SettingRow(
+            title = tr(ctx, "觸覺回饋", "Haptics", "触觉反馈"),
+            subtitle = tr(ctx, "操作時震動回饋的強度", "Vibration strength for gestures", "操作时震动反馈的强度")
+        ) {
+            SegmentedControl(
+                options = listOf(
+                    0 to hapticsLabel(ctx, 0),
+                    1 to hapticsLabel(ctx, 1),
+                    2 to hapticsLabel(ctx, 2)
+                ),
+                selected = haptics,
+                onSelect = { haptics = it; Prefs.setHaptics(ctx, it) },
+                modifier = Modifier.width(190.dp)
+            )
+        }
+
+        SoftDivider()
+        SettingRow(
+            title = tr(ctx, "在指定 App 中自動隱藏", "Auto-hide in selected apps", "在指定应用中自动隐藏"),
+            subtitle = if (hidden.isEmpty()) tr(ctx, "未選擇任何 App", "No apps selected", "未选择任何应用")
+            else hidden.map { p -> apps.firstOrNull { it.pkg == p }?.label ?: p }.sorted().joinToString("、")
+        ) {
+            OutlinedButton(
+                onClick = { showHidden = true },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text(tr(ctx, "選擇 App（${hidden.size}）", "Pick apps (${hidden.size})", "选择应用（${hidden.size}）"))
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text(
-                tr(ctx, "選擇 App（${hidden.size}）", "Pick apps (${hidden.size})", "选择应用（${hidden.size}）")
+                tr(
+                    ctx,
+                    "位置會依直向／橫向分開記住，並避開狀態列、導覽列與瀏海；鍵盤讓位、鎖屏隱藏與指定 App 隱藏需要無障礙服務開啟。",
+                    "Position is remembered separately for portrait and landscape, kept clear of status bars, navigation bars and cutouts. Keyboard avoidance, lock-screen hiding and per-app hiding need the accessibility service.",
+                    "位置会按竖屏/横屏分别记住，并避开状态栏、导航栏与刘海；键盘让位、锁屏隐藏与指定应用隐藏需要无障碍服务开启。"
+                ),
+                Modifier.padding(12.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
-    if (hidden.isNotEmpty()) {
-        val names = hidden.map { p -> apps.firstOrNull { it.pkg == p }?.label ?: p }.sorted()
-        Text(
-            tr(ctx, "目前隱藏：", "Hidden in: ", "当前隐藏：") + names.joinToString("、"),
-            style = MaterialTheme.typography.bodySmall
-        )
-    }
+
     if (showHidden) {
         AppPickerDialog(
             title = tr(ctx, "選擇要隱藏懸浮球的 App", "Hide the pad in these apps", "选择要隐藏悬浮球的应用"),
@@ -443,96 +583,91 @@ fun AutomationSection(ctx: Context, t: Int, refresh: () -> Unit) {
             }
         )
     }
-
-    Spacer(Modifier.height(6.dp))
-    Text(
-        tr(
-            ctx,
-            "位置會依直向／橫向分開記住，並避開狀態列、導覽列與瀏海；鍵盤讓位、鎖屏隱藏與指定 App 隱藏需要無障礙服務開啟。",
-            "Position is remembered separately for portrait and landscape, kept clear of status/navigation bars and cutouts. Keyboard avoidance, lock-screen hiding and per-app hiding need the accessibility service.",
-            "位置会按竖屏/横屏分别记住，并避开状态栏、导航栏与刘海；键盘让位、锁屏隐藏与指定应用隐藏需要无障碍服务开启。"
-        ),
-        style = MaterialTheme.typography.bodySmall
-    )
 }
 
 @Composable
 fun ProfilesSection(ctx: Context, t: Int, refresh: () -> Unit) {
-    SectionTitle(tr(ctx, "App 情境規則", "Per-app rules", "应用情境规则"))
-    Text(
-        tr(
-            ctx,
-            "為個別 App 覆寫任一種觸發動作（例如在閱讀 App 把「向右滑」改成音量+）；未覆寫的觸發沿用全域設定。",
-            "Override any trigger for individual apps (e.g. make swipe right Volume + in a reading app). Triggers without an override use the global setting.",
-            "为个别应用覆写任一种触发动作（例如在阅读应用把“向右滑”改成音量+）；未覆写的触发沿用全局设置。"
-        ),
-        style = MaterialTheme.typography.bodySmall
-    )
-
     val apps = rememberLaunchableApps(ctx)
     val profiles = remember(t) { Prefs.profileApps(ctx).sorted() }
     var picker by remember { mutableStateOf(false) }
 
     fun appName(pkg: String) = apps.firstOrNull { it.pkg == pkg }?.label ?: pkg
 
-    Spacer(Modifier.height(4.dp))
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            if (profiles.isEmpty()) tr(ctx, "尚未加入任何 App 規則", "No app rules yet", "尚未添加任何应用规则")
-            else tr(ctx, "已設定 ${profiles.size} 個 App", "${profiles.size} app(s) configured", "已设置 ${profiles.size} 个应用"),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium
+    SectionCard(
+        title = tr(ctx, "App 情境規則", "Per-app rules", "应用情境规则"),
+        subtitle = tr(
+            ctx,
+            "為個別 App 覆寫任一種觸發動作；未覆寫的觸發沿用全域設定",
+            "Override any trigger for individual apps; triggers without an override use the global setting",
+            "为个别应用覆写任一种触发动作；未覆写的触发沿用全局设置"
         )
-        OutlinedButton(onClick = { picker = true }) {
-            Text(tr(ctx, "＋ 加入 App", "+ Add app", "＋ 添加应用"))
-        }
-    }
-
-    profiles.forEach { pkg ->
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp, bottom = 4.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(appName(pkg), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        pkg,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                TextButton(onClick = {
-                    Prefs.removeProfile(ctx, pkg)
-                    refresh()
-                }) {
-                    Text(tr(ctx, "移除", "Remove", "移除"))
-                }
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (profiles.isEmpty()) tr(ctx, "尚未加入任何 App 規則", "No app rules yet", "尚未添加任何应用规则")
+                else tr(ctx, "已設定 ${profiles.size} 個 App", "${profiles.size} app(s) configured", "已设置 ${profiles.size} 个应用"),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FilledTonalButton(
+                onClick = { picker = true },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text(tr(ctx, "＋ 加入 App", "+ Add app", "＋ 添加应用"))
             }
-            Trigger.values().forEach { trig ->
-                val cur = Prefs.override(ctx, pkg, trig)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 1.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        trig.label(ctx),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    ChoiceDropdown(
-                        text = cur?.label(ctx) ?: tr(ctx, "沿用全域", "Use global", "沿用全局"),
-                        options = listOf<Pair<PadAction?, String>>(
-                            null to tr(ctx, "沿用全域（預設）", "Use global (default)", "沿用全局（默认）")
-                        ) + PadAction.values().map { it as PadAction? to it.label(ctx) },
-                        onSelect = { a ->
-                            Prefs.setOverride(ctx, pkg, trig, a)
-                            refresh()
+        }
+
+        profiles.forEach { pkg ->
+            Spacer(Modifier.height(10.dp))
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(appName(pkg), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                pkg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    )
+                        TextButton(onClick = {
+                            Prefs.removeProfile(ctx, pkg)
+                            refresh()
+                        }) {
+                            Text(tr(ctx, "移除", "Remove", "移除"), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    Trigger.values().forEachIndexed { i, trig ->
+                        if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                        val cur = Prefs.override(ctx, pkg, trig)
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                trig.label(ctx),
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            ChoiceDropdown(
+                                text = cur?.label(ctx) ?: tr(ctx, "沿用全域", "Use global", "沿用全局"),
+                                options = listOf<Pair<PadAction?, String>>(
+                                    null to tr(ctx, "沿用全域（預設）", "Use global (default)", "沿用全局（默认）")
+                                ) + PadAction.values().map { it as PadAction? to it.label(ctx) },
+                                onSelect = { a ->
+                                    Prefs.setOverride(ctx, pkg, trig, a)
+                                    refresh()
+                                },
+                                modifier = Modifier.widthIn(max = 160.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -560,8 +695,6 @@ fun ProfilesSection(ctx: Context, t: Int, refresh: () -> Unit) {
 
 @Composable
 fun BackupSection(ctx: Context, t: Int, refresh: () -> Unit) {
-    SectionTitle(tr(ctx, "備份與還原", "Backup & restore", "备份与还原"))
-
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri: android.net.Uri? ->
@@ -609,22 +742,30 @@ fun BackupSection(ctx: Context, t: Int, refresh: () -> Unit) {
         }
     }
 
-    Text(
-        tr(
+    SectionCard(
+        title = tr(ctx, "備份與還原", "Backup & restore", "备份与还原"),
+        subtitle = tr(
             ctx,
-            "所有設定（外觀、7 種觸發、面板與徑向選單項目、自動化、App 規則）可匯出成 JSON 檔，換機或重裝後匯入即可還原。",
-            "All settings (appearance, 7 triggers, panel and radial items, automation, app rules) can be exported to a JSON file and restored after switching or reinstalling.",
-            "所有设置（外观、7 种触发、面板与径向菜单项目、自动化、应用规则）可导出为 JSON 文件，换机或重装后导入即可还原。"
-        ),
-        style = MaterialTheme.typography.bodySmall
-    )
-    Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { exportLauncher.launch("helitouch-backup.json") }) {
-            Text(tr(ctx, "匯出備份", "Export backup", "导出备份"))
-        }
-        OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
-            Text(tr(ctx, "匯入還原", "Import / restore", "导入还原"))
+            "所有設定（外觀、7 種觸發、面板與徑向選單、自動化、App 規則）可匯出成 JSON，換機或重裝後匯入還原",
+            "Export all settings (appearance, 7 triggers, panel and radial items, automation, app rules) to JSON and restore them after switching or reinstalling",
+            "所有设置（外观、7 种触发、面板与径向菜单、自动化、应用规则）可导出为 JSON，换机或重装后导入还原"
+        )
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilledTonalButton(
+                onClick = { exportLauncher.launch("helitouch-backup.json") },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(tr(ctx, "匯出備份", "Export backup", "导出备份"))
+            }
+            OutlinedButton(
+                onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(tr(ctx, "匯入還原", "Import / restore", "导入还原"))
+            }
         }
     }
 }
@@ -696,138 +837,201 @@ fun UpdateSection(ctx: Context, t: Int, refresh: () -> Unit) {
         }
     }
 
-    SectionTitle(tr(ctx, "檢查更新", "Check for updates", "检查更新"))
-    Text(
-        tr(ctx, "目前版本 v$current", "Current version v$current", "当前版本 v$current"),
-        style = MaterialTheme.typography.bodyMedium
-    )
-    Spacer(Modifier.height(6.dp))
-    Button(onClick = { check() }, enabled = !checking && !downloading) {
-        Text(
-            if (checking) tr(ctx, "檢查中…", "Checking…", "检查中…")
-            else tr(ctx, "檢查更新", "Check for updates", "检查更新")
+    SectionCard(
+        title = tr(ctx, "檢查更新", "Check for updates", "检查更新"),
+        subtitle = tr(
+            ctx,
+            "從 GitHub Releases 取得最新版本，直接下載並安裝",
+            "Fetch the latest version from GitHub Releases, download and install it directly",
+            "从 GitHub Releases 获取最新版本，直接下载并安装"
         )
-    }
-
-    val rel = info
-    if (rel != null) {
-        val newer = Updater.isNewer(rel.version, current)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            tr(
-                ctx,
-                "最新版本 v${rel.version}",
-                "Latest version v${rel.version}",
-                "最新版本 v${rel.version}"
-            ),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        if (!newer) {
-            Text(
-                tr(ctx, "已是最新版本", "You're on the latest version", "已是最新版本"),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        } else {
-            Text(
-                tr(
-                    ctx,
-                    "有新版本 v${rel.version} 可更新",
-                    "New version v${rel.version} is available",
-                    "有新版本 v${rel.version} 可更新"
-                ),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-            if (rel.notes.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    rel.notes.take(1500),
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 8,
-                    overflow = TextOverflow.Ellipsis
+                    tr(ctx, "目前版本", "Current version", "当前版本"),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "v$current",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            when {
-                downloading -> {
-                    Text(
-                        if (progress >= 0) tr(ctx, "下載中 $progress%", "Downloading $progress%", "下载中 $progress%")
-                        else tr(ctx, "下載中…", "Downloading…", "下载中…"),
-                        style = MaterialTheme.typography.bodySmall
+            Button(
+                onClick = { check() },
+                enabled = !checking && !downloading,
+                shape = RoundedCornerShape(14.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                if (checking) {
+                    CircularProgressIndicator(
+                        Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
-                    if (progress >= 0) {
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { progress / 100f },
-                            modifier = Modifier.fillMaxWidth()
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    if (checking) tr(ctx, "檢查中…", "Checking…", "检查中…")
+                    else tr(ctx, "檢查更新", "Check for updates", "检查更新")
+                )
+            }
+        }
+
+        val rel = info
+        if (rel != null) {
+            val newer = Updater.isNewer(rel.version, current)
+            Spacer(Modifier.height(12.dp))
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (newer) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr(ctx, "最新版本", "Latest version", "最新版本"),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "v${rel.version}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.weight(1f))
+                        StatusPill(
+                            if (newer) tr(ctx, "有新版本", "Update available", "有新版本")
+                            else tr(ctx, "已是最新", "Up to date", "已是最新"),
+                            good = !newer
                         )
                     }
-                }
-                file != null -> {
-                    Button(onClick = {
-                        val f = file
-                        if (f != null) {
-                            if (Updater.canInstall(ctx)) Updater.install(ctx, f)
-                            else Updater.openInstallPermissionSettings(ctx)
+                    if (newer) {
+                        if (rel.notes.isNotBlank()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                rel.notes.take(1500),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 8,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
-                    }) {
-                        Text(tr(ctx, "安裝更新", "Install update", "安装更新"))
-                    }
-                }
-                rel.apkUrl == null -> {
-                    Text(
-                        tr(
-                            ctx,
-                            "此版本沒有附 APK，請到 Release 頁面下載",
-                            "No APK attached to this release — open the release page",
-                            "此版本没有附 APK，请到 Release 页面下载"
-                        ),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                else -> {
-                    Button(onClick = {
-                        if (!Updater.canInstall(ctx)) {
-                            Updater.openInstallPermissionSettings(ctx)
-                        } else {
-                            startDownload(rel)
+                        Spacer(Modifier.height(12.dp))
+                        when {
+                            downloading -> {
+                                Text(
+                                    if (progress >= 0) tr(ctx, "下載中 $progress%", "Downloading $progress%", "下载中 $progress%")
+                                    else tr(ctx, "下載中…", "Downloading…", "下载中…"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                LinearProgressIndicator(
+                                    progress = { if (progress >= 0) progress / 100f else 0f },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                )
+                            }
+                            file != null -> {
+                                Button(
+                                    onClick = {
+                                        val f = file
+                                        if (f != null) {
+                                            if (Updater.canInstall(ctx)) Updater.install(ctx, f)
+                                            else Updater.openInstallPermissionSettings(ctx)
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Text(tr(ctx, "安裝更新", "Install update", "安装更新"))
+                                }
+                            }
+                            rel.apkUrl == null -> {
+                                Text(
+                                    tr(
+                                        ctx,
+                                        "此版本沒有附 APK，請到 Release 頁面下載",
+                                        "No APK attached to this release — open the release page",
+                                        "此版本没有附 APK，请到 Release 页面下载"
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            else -> {
+                                Button(
+                                    onClick = {
+                                        if (!Updater.canInstall(ctx)) {
+                                            Updater.openInstallPermissionSettings(ctx)
+                                        } else {
+                                            startDownload(rel)
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Text(tr(ctx, "下載並安裝", "Download & install", "下载并安装"))
+                                }
+                            }
                         }
-                    }) {
-                        Text(tr(ctx, "下載並安裝", "Download & install", "下载并安装"))
+                        if (!canInstall) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                tr(
+                                    ctx,
+                                    "需要允許 HeliTouch「安裝未知應用程式」才能安裝更新。",
+                                    "Allow HeliTouch to install unknown apps to install the update.",
+                                    "需要允许 HeliTouch“安装未知应用”才能安装更新。"
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            OutlinedButton(
+                                onClick = { Updater.openInstallPermissionSettings(ctx) },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(tr(ctx, "開啟安裝權限", "Open install permission", "打开安装权限"))
+                            }
+                        }
+                    } else {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            tr(
+                                ctx,
+                                "目前使用的是最新版本。",
+                                "You're on the latest version.",
+                                "当前使用的是最新版本。"
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                }
-            }
-            if (!canInstall) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    tr(
-                        ctx,
-                        "需要允許 HeliTouch「安裝未知應用程式」才能安裝更新。",
-                        "Allow HeliTouch to install unknown apps to install the update.",
-                        "需要允许 HeliTouch“安装未知应用”才能安装更新。"
-                    ),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Spacer(Modifier.height(4.dp))
-                OutlinedButton(onClick = { Updater.openInstallPermissionSettings(ctx) }) {
-                    Text(tr(ctx, "開啟安裝權限", "Open install permission", "打开安装权限"))
+                    if (rel.htmlUrl.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        TextButton(
+                            onClick = { Updater.openReleasePage(ctx, rel.htmlUrl) },
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text(tr(ctx, "開啟 Release 頁面", "Open release page", "打开 Release 页面"))
+                        }
+                    }
                 }
             }
         }
-        if (rel.htmlUrl.isNotBlank()) {
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = { Updater.openReleasePage(ctx, rel.htmlUrl) }) {
-                Text(tr(ctx, "開啟 Release 頁面", "Open release page", "打开 Release 页面"))
-            }
+        if (error != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                error ?: "",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
-    }
-    if (error != null) {
-        Spacer(Modifier.height(4.dp))
-        Text(
-            error ?: "",
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall
-        )
     }
 }
